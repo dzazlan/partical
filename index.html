@@ -2,109 +2,263 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F4F8FF">
 <title>Particle Lagoon</title>
-<meta name="claude:search" content="A falling-sand particle sandbox game with over 45 elements: sand, water, lava, acid, fire, gases, bombs, nukes, C-4, fireworks, lightning, cannons, lasers, a black hole, a virus, plants, ants, fish and birds. Players paint elements onto a pixel world and set the temperature, weather, wind and gravity. Starts on a tropical island at night, with island, volcano and lab presets. Similar to Powder Game, Powder Toy or Sandspiel.">
+<meta name="claude:search" content="A bright, child-friendly falling-sand science playground with over 45 materials: sand, water, lava, acid, fire, gases, bombs, fireworks, lightning, cannons, lasers, a black hole, plants, ants, fish and birds. Children pick colourful material cards, draw on a big pixel world, and change temperature, weather, wind and gravity, with science facts for every material. Worlds include an island, a volcano and a laboratory. Similar to Powder Game, Powder Toy or Sandspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: playful toy, a kid's chemistry set at night
-   IDEA: a handheld lagoon-in-a-box console you pour elements into
-   PICTURE: the live pixel world, as large as the screen allows
-   COLOUR and TYPE: deep ocean #071a26, lagoon teal, coral for danger; Fredoka + Nunito
-   LAYOUT: stage left and element panel right on wide screens; stacked on phones */
-:root{color-scheme:dark;--bg:#071a26;--panel:#0d2a3a;--card:#0f3346;--edge:#1a4c61;--ink:#e8f6f5;--mute:#93b8be;--teal:#3fd0c0;--coral:#ff7a59}
+/* VOICE: a sunny children's science playground: friendly, bright, never technical
+   IDEA: a toy lagoon-in-a-box on a classroom table, with a tray of material cards beside it
+   PICTURE: the live pixel world in a thick white toy frame, as large as the screen allows
+   COLOUR and TYPE: #F4F8FF ground, blue/turquoise lead, yellow and coral accents, one pastel per category; Fredoka titles, Nunito text
+   LAYOUT: header, stage and side tray on wide screens; on narrow screens the tray becomes a bottom drawer */
+:root{color-scheme:light;--bg:#F4F8FF;--ink:#26364A;--mute:#5E7089;--blue:#62B5F5;--teal:#42D6C5;--yellow:#FFD66B;--coral:#FF856F;--purple:#A995F5;--green:#75DDA8;--line:#E2EBF7;--soft:#EEF4FC;--shadow:0 8px 24px rgba(38,54,74,.09);--peek:178px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
-body{min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip;-webkit-user-select:none;user-select:none}
-button,select{font:inherit;color:inherit;touch-action:manipulation}
-button{cursor:pointer}
-button:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+body{min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(900px 500px at 8% -10%,#E3F3FF 0,transparent 60%),radial-gradient(700px 500px at 105% 110%,#FFF1DC 0,transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;transition:transform .12s,box-shadow .2s,background-color .2s}
+button:active{transform:scale(.94)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 8px}
-.top h1{margin:0;font:600 clamp(24px,4vw,32px)/1.05 Fredoka,Nunito,sans-serif}
-.top h1 span{color:var(--teal)}
-#hud{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.game{flex:1;display:flex;flex-direction:column;gap:10px;padding:0 10px 10px}
-.stage{position:relative;height:56vh;border-radius:18px;overflow:hidden;background:#0b1a33;border:1px solid var(--edge);box-shadow:0 14px 34px #0009}
-#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-@media (min-width:820px) and (orientation:landscape){
-  body{height:100dvh;overflow:hidden}
-  .game{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:minmax(0,1fr);min-height:0}
-  .stage{height:auto}
-  .panel{overflow-y:auto}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-left)) 8px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 4px 8px rgba(66,140,214,.25))}
+.logo h1{margin:0;font:700 clamp(22px,3.2vw,30px)/1 Fredoka,Nunito,sans-serif;letter-spacing:.2px}
+.logo h1 span{color:#2AA9C9}
+.stats{display:flex;align-items:center;gap:8px}
+.pill{background:#fff;border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fps{color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ibtn{width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
+.ibtn svg{width:24px;height:24px}
+@media(max-width:520px){.top .pill,.fps{display:none}}
+[data-tip]{position:relative}
+@media(hover:hover){
+  [data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:5px 9px;border-radius:9px;white-space:nowrap;pointer-events:none;z-index:20}
+  .top [data-tip]:hover::after{bottom:auto;top:calc(100% + 8px)}
 }
 </style>
 <header class="top">
-  <h1>Particle <span>Lagoon</span></h1>
-  <div id="hud">Loading world…</div>
+  <div class="logo">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD3FF"/><stop offset="1" stop-color="#2AA9C9"/></linearGradient></defs><path d="M24 3C17 13 9 20 9 30a15 15 0 0 0 30 0C39 20 31 13 24 3Z" fill="url(#lg)"/><path d="M11 31c4 3 9 3 13 0s9-3 13 0v1a13 13 0 0 1-26 0Z" fill="#42D6C5"/><path d="M15 36c3 3 15 3 18 0" stroke="#FFD66B" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="19" cy="20" r="3" fill="#fff" opacity=".8"/><circle cx="29" cy="25" r="2.4" fill="#FF856F"/><circle cx="23" cy="28" r="2" fill="#FFD66B"/><circle cx="31" cy="17" r="1.6" fill="#A995F5"/></svg>
+    <h1>Particle <span>Lagoon</span></h1>
+  </div>
+  <div class="stats"><span class="pill" id="count">✨ 0 particles</span><span class="fps" id="fps">60 fps</span></div>
+  <button class="ibtn" id="helpBtn" aria-label="How to play" data-tip="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="#26364A" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" stroke="#62B5F5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.4"/><circle cx="12" cy="17.2" r=".6" fill="#26364A"/></svg></button>
+  <button class="ibtn" id="setBtn" aria-label="Settings" data-tip="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#26364A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2" stroke="#FF856F"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
 </header>
-<main class="game">
-  <div class="stage" id="stage"><canvas id="cv" aria-label="Particle world. Draw to place the selected element."></canvas><div class="flash" id="flash"></div></div>
 
 <style>
-.panel{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:10px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tab{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);background:transparent;font-weight:800;font-size:14px}
-.tab[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#05211f}
-.tab.boom[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#2a0d05}
-.els{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
-.el{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:12px;border:1px solid var(--edge);background:var(--card);font-weight:700;font-size:15px;text-align:left}
-.el i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 0 #0005,inset 0 2px 0 #fff5}
-.el[aria-pressed=true]{background:var(--ink);color:#071a26;border-color:var(--ink)}
-.tip{margin:0;color:var(--mute);font-size:14px;min-height:2.9em}
-.tip b{color:var(--ink)}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lbl{color:var(--mute);font-size:13px;font-weight:700}
-.seg{display:flex;border:1px solid var(--edge);border-radius:12px;overflow:hidden}
-.seg button{min-width:42px;min-height:42px;border:0;background:var(--card);font-weight:800;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--teal);color:#05211f}
-.btn{min-height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:var(--card);font-weight:800;font-size:14px}
-.btn.hot{background:var(--coral);border-color:var(--coral);color:#2a0d05}
-h2{margin:4px 0 0;font:600 17px/1.2 Fredoka,sans-serif}
-.env{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.env label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:var(--mute)}
-.env select{min-height:42px;border-radius:12px;border:1px solid var(--edge);background:var(--card);padding:0 10px;font-size:16px;font-weight:700;color:var(--ink)}
+.game{flex:1;display:flex;flex-direction:column;gap:14px;padding:0 max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left))}
+.stage{position:relative;height:60vh;border-radius:30px;overflow:hidden;border:7px solid #fff;box-shadow:0 18px 40px rgba(38,54,74,.14),0 0 0 1px var(--line);background:linear-gradient(#7CC6F5,#CDEBFF)}
+#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+#cv.pop{animation:pop .45s ease-out}
+@keyframes pop{from{opacity:.25;transform:scale(.985)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:800;box-shadow:var(--shadow);font-variant-numeric:tabular-nums;pointer-events:none}
+.toast{position:absolute;top:12px;left:50%;transform:translate(-50%,-14px);background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.toast{top:52px}}
+.bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.93);box-shadow:0 10px 26px rgba(38,54,74,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}
+.cb svg{width:24px;height:24px}
+.cb[aria-pressed=true]{background:var(--teal);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.cb.danger{background:#FFE7E2}
+@media(hover:hover){.cb:hover{transform:translateY(-2px)}}
 </style>
-  <aside class="panel">
-    <div class="tabs" id="tabs" role="toolbar" aria-label="Element groups"></div>
-    <div class="els" id="els" role="toolbar" aria-label="Elements"></div>
-    <p class="tip" id="tip"></p>
-
-    <div class="ctl">
-      <span class="lbl">Brush</span>
-      <div class="seg" id="sizes"><button data-v="1">S</button><button data-v="3" aria-pressed="true">M</button><button data-v="6">L</button><button data-v="10">XL</button></div>
+<main class="game">
+  <section class="stage" id="stage" aria-label="Playground">
+    <canvas id="cv" aria-label="Particle world. Draw here to place the selected material."></canvas>
+    <div class="flash" id="flash"></div>
+    <div class="badge" id="badge">✨ 0</div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="bar" role="toolbar" aria-label="Simulation controls">
+      <button class="cb" id="play" aria-label="Play" data-tip="Play" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5Z" fill="#26364A"/></svg></button>
+      <button class="cb" id="pause" aria-label="Pause" data-tip="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" fill="#26364A"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg></button>
+      <button class="cb" id="reset" aria-label="Reset world" data-tip="Reset world"><svg viewBox="0 0 24 24" fill="none" stroke="#26364A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4.2h4.2"/></svg></button>
+      <button class="cb danger" id="clear" aria-label="Clear everything" data-tip="Clear everything"><svg viewBox="0 0 24 24" fill="none" stroke="#D9533B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg></button>
     </div>
-    <div class="ctl">
-      <span class="lbl">Speed</span>
-      <div class="seg" id="speeds"><button data-v="1" aria-pressed="true">1×</button><button data-v="2">2×</button><button data-v="3">3×</button></div>
-      <button class="btn" id="pause">Pause</button>
-    </div>
+  </section>
 
-    <h2>World conditions</h2>
-    <div class="env">
-      <label>Temperature<select id="temp"><option value="-2">Freezing</option><option value="-1">Cold</option><option value="0" selected>Mild</option><option value="1">Hot</option><option value="2">Scorching</option></select></label>
-      <label>Weather<select id="weather"><option value="clear" selected>Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="storm">Storm</option><option value="meteor">Meteors</option><option value="acid">Acid rain</option></select></label>
-      <label>Wind<select id="wind"><option value="-2">Strong left</option><option value="-1">Breeze left</option><option value="0" selected>Calm</option><option value="1">Breeze right</option><option value="2">Strong right</option></select></label>
-      <label>Gravity<select id="grav"><option value="1" selected>Normal</option><option value="0.4">Moon</option><option value="0">Zero</option></select></label>
-    </div>
+<style>
+.panel{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:12px}
+.handle{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;padding:4px 4px 0;text-align:left;cursor:default}
+.handle>span:nth-child(2){margin-right:auto;text-align:left}
+.handle:active{transform:none}
+.grip{display:none}
+.now{font-size:13px;color:var(--mute);font-weight:800}
+.cur{display:flex;align-items:center;gap:8px;font:600 20px/1.1 Fredoka,Nunito,sans-serif}
+.cur .ce{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--soft)}
+.more{display:none;margin-left:auto;font-weight:800;font-size:14px;color:#2A86C9;background:#E6F3FE;border-radius:999px;padding:6px 12px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:18px;background:color-mix(in srgb,var(--c) 20%,#fff);font-weight:800;font-size:13px}
+.cat .e{font-size:24px;line-height:1}
+.cat[aria-pressed=true]{background:var(--c);box-shadow:0 6px 14px color-mix(in srgb,var(--c) 45%,transparent),inset 0 -4px 0 rgba(0,0,0,.08)}
+.body{display:flex;flex-direction:column;gap:14px}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+.mat{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border-radius:20px;background:#fff;border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.15;text-align:center;animation:rise .32s both;animation-delay:var(--d)}
+.mat .tile{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:26px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 3px 8px rgba(38,54,74,.12);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.mat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
+.mat.on::after{content:"";position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%2326364A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+@media(hover:hover){.mat:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(38,54,74,.1)}.mat.on:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent),0 8px 18px rgba(38,54,74,.1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.spark{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:60;animation:fly .6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.learn{background:#FFF7DD;border-radius:20px;padding:12px 14px}
+.learn h3{font-size:17px;display:flex;align-items:center;gap:6px}
+.learn p{margin:6px 0 0;font-size:15px}
+.learn .k{font-weight:800;color:#A0741A}
+.learn[hidden]{display:none}
+.blk{display:flex;flex-direction:column;gap:8px}
+.blk h3{font-size:17px}
+.row2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center}
+.lbl{font-size:14px;font-weight:800;color:var(--mute)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}
+.seg button{flex:1;min-height:42px;border-radius:12px;font-weight:800;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 3px 8px rgba(38,54,74,.12),inset 0 -3px 0 var(--sc,var(--blue))}
+</style>
+  <aside class="panel" id="panel" aria-label="Materials and controls">
+    <button class="handle" id="handle" aria-expanded="false" aria-controls="drawerBody" tabindex="-1">
+      <span class="grip"></span>
+      <span><span class="now">Now using</span><span class="cur" id="curChip"></span></span>
+      <span class="more" id="more">Materials ▴</span>
+    </button>
+    <div class="cats" id="cats" role="toolbar" aria-label="Material groups"></div>
+    <div class="body" id="drawerBody">
+      <div class="mats" id="mats" role="toolbar" aria-label="Materials"></div>
+      <div class="learn" id="learn"><h3>🔍 Discover</h3><p id="tipText"></p><p id="factText"></p></div>
+      <div class="blk">
+        <div class="row2">
+          <span class="lbl">Brush</span>
+          <div class="seg" id="sizes" style="--sc:#FFC23D"><button data-v="1">S</button><button data-v="3" aria-pressed="true">M</button><button data-v="6">L</button><button data-v="10">XL</button></div>
+          <span class="lbl">Speed</span>
+          <div class="seg" id="speeds" style="--sc:#42D6C5"><button data-v="1" aria-pressed="true">1×</button><button data-v="2">2×</button><button data-v="3">3×</button></div>
+        </div>
+      </div>
 
-    <h2>Worlds</h2>
-    <div class="ctl">
-      <button class="btn hot" id="pIsland">Island</button>
-      <button class="btn" id="pVolcano">Volcano</button>
-      <button class="btn" id="pLab">Lab</button>
-      <button class="btn" id="clear">Clear</button>
+<style>
+.world{border-radius:20px;background:var(--soft)}
+.world summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 14px;cursor:pointer;font:600 17px/1.2 Fredoka,Nunito,sans-serif}
+.world summary::-webkit-details-marker{display:none}
+.world summary::after{content:"";margin-left:auto;flex:none;width:10px;height:10px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg);transition:transform .2s}
+.world[open] summary::after{transform:rotate(-135deg)}
+.wsum{font:800 14px/1 Nunito,sans-serif;letter-spacing:1px}
+.wgrid{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}
+.wgrid .lbl{display:block;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:6px 2px;border-radius:16px;background:#fff;font-weight:800;font-size:13px;line-height:1.1;text-align:center}
+.opt .oe{font-size:22px;line-height:1}
+.opt[aria-pressed=true]{background:var(--oc,#FFD66B);box-shadow:inset 0 -4px 0 rgba(0,0,0,.1),0 4px 10px rgba(38,54,74,.12)}
+.opt:disabled{opacity:.4;cursor:default}
+.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wcard{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#fff;border:2px solid var(--line);text-align:left}
+.wcard svg{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.wcard b{display:block;padding:7px 9px 0;font:600 16px/1.1 Fredoka,Nunito,sans-serif}
+.wcard small{display:block;padding:2px 9px 9px;font-size:13px;line-height:1.25;color:var(--mute)}
+.wcard[aria-pressed=true]{border-color:#42D6C5;box-shadow:0 0 0 3px rgba(66,214,197,.45)}
+@media(hover:hover){.wcard:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(38,54,74,.12)}}
+</style>
+      <details class="world" id="worldSet">
+        <summary>🌍 World Settings <span class="wsum" id="wsum"></span></summary>
+        <div class="wgrid">
+          <div><span class="lbl">Temperature</span><div class="opts" id="oTemp" style="--n:5"></div></div>
+          <div><span class="lbl">Weather</span><div class="opts" id="oWeather" style="--n:3"></div></div>
+          <div><span class="lbl">Wind</span><div class="opts" id="oWind" style="--n:3"></div><div class="opts" id="oDir" style="--n:2;margin-top:6px"></div></div>
+          <div><span class="lbl">Gravity</span><div class="opts" id="oGrav" style="--n:4"></div></div>
+        </div>
+      </details>
+
+      <div class="blk">
+        <h3>Worlds</h3>
+        <div class="worlds" id="worlds"></div>
+      </div>
     </div>
   </aside>
 </main>
+
+<style>
+@media (min-width:900px){
+  body{height:100dvh;overflow:hidden}
+  .game{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:minmax(0,1fr);min-height:0}
+  .stage{height:auto}
+  .panel{overflow-y:auto;overscroll-behavior:contain}
+}
+@media (max-width:899px){
+  body{height:100dvh;overflow:hidden}
+  .game{padding-bottom:calc(var(--peek) + 10px)}
+  .stage{flex:1;height:auto;border-width:5px;border-radius:24px}
+  .panel{position:fixed;left:6px;right:6px;bottom:0;z-index:30;height:calc(var(--peek) + env(safe-area-inset-bottom));padding:6px 12px calc(10px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(38,54,74,.16);transition:height .3s ease;overflow:hidden;gap:10px}
+  .panel.open{height:min(84dvh,760px)}
+  .handle{cursor:pointer;flex-wrap:wrap;padding-top:2px}
+  .handle:active{transform:scale(.98)}
+  .grip{display:block;width:100%;height:5px;margin:0 auto 2px;max-width:44px;border-radius:9px;background:#D3DEEC}
+  .more{display:inline-block}
+  .cur{font-size:18px}.cur .ce{width:32px;height:32px}
+  .cats{gap:6px}
+  .cat{min-height:52px;font-size:13px;border-radius:16px}.cat .e{font-size:20px}
+  .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+}
+</style>
+
+<style>
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(38,54,74,.38);animation:fade .2s}
+.modal[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;width:min(560px,100%);max-height:88dvh;overflow-y:auto;background:#fff;border-radius:28px;padding:22px 20px 20px;box-shadow:0 30px 60px rgba(38,54,74,.25);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(16px) scale(.98)}}
+.sheet h2{font-size:clamp(24px,4vw,30px);line-height:1.1;margin-bottom:12px;padding-right:48px}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:14px;background:var(--soft);font-size:22px;font-weight:800}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--soft)}
+.steps .se{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#fff}
+.steps b{display:block;font-size:16px}
+.steps span{font-size:15px;color:var(--mute)}
+.ideas{margin:14px 0 0;padding:12px 14px;border-radius:18px;background:#FFF7DD;font-size:15px}
+.ideas h3{font-size:17px;margin-bottom:4px}
+.ideas ul{margin:0;padding-left:20px}
+.sw{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:18px;text-align:left;background:var(--soft);margin-top:8px}
+.sw b{display:block;font-size:16px}.sw small{display:block;font-size:14px;color:var(--mute)}
+.sw .tg{margin-left:auto;flex:none;width:52px;height:30px;border-radius:999px;background:#C9D5E4;position:relative;transition:background .2s}
+.sw .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true] .tg{background:var(--teal)}
+.sw[aria-checked=true] .tg::after{transform:translateX(22px)}
+</style>
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 id="helpTitle">How to play</h2>
+    <ol class="steps">
+      <li><span class="se">💥</span><div><b>Pick a group</b><span>Boom, Powders, Liquids, Life and more.</span></div></li>
+      <li><span class="se">🧪</span><div><b>Choose a material</b><span>Tap a card. The ticked one is what you'll draw.</span></div></li>
+      <li><span class="se">✍️</span><div><b>Draw on the world</b><span>Drag your finger or mouse. Hold still to keep pouring.</span></div></li>
+      <li><span class="se">🌦️</span><div><b>Change the world</b><span>Open World Settings for heat, cold, rain, wind and gravity.</span></div></li>
+      <li><span class="se">🏝️</span><div><b>Try a new world</b><span>Island, Volcano or Laboratory. Reset brings it back.</span></div></li>
+    </ol>
+    <div class="ideas"><h3>Experiments to try</h3><ul>
+      <li>Pour lava into the sea. What does it turn into?</li>
+      <li>Put a seed on sand and give it some time.</li>
+      <li>Make it Freezing, then watch the water.</li>
+      <li>Drop salt next to ice.</li>
+      <li>Shine a laser at a pile of sand.</li>
+    </ul></div>
+  </div>
+</div>
+<div class="modal" id="setModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 id="setTitle">Settings</h2>
+    <div id="setList"></div>
+  </div>
+</div>
 
 <script>
 {
@@ -112,7 +266,7 @@ const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage'),flashEl=$('#flash');
 const box=stage.getBoundingClientRect();
 const cp=Math.max(2.5,box.width/260);
-const W=Math.max(90,Math.floor(box.width/cp)),H=Math.max(90,Math.floor(box.height/cp)),N=W*H;
+const W=Math.max(90,Math.floor(box.width/cp)),H=Math.max(80,Math.floor(box.height/cp)),N=W*H;
 cv.width=W;cv.height=H;
 const img=ctx.createImageData(W,H),u32=new Uint32Array(img.data.buffer);
 const R=Math.random;
@@ -388,7 +542,7 @@ function powder(i,x,y,p){
   if(!gravOK()){if(env.grav===0&&R()<.05){const nx=x+(R()<.5?-1:1),ny=y+(R()<.5?-1:1);if(nx>=0&&ny>=0&&nx<W&&ny<H&&t[ny*W+nx]===0)moveTo(i,ny*W+nx)}return}
   if(y===H-1){if(bomb)boomAt(i);return}
   const d=i+W,q=t[d];
-  if(fall(p,d)&&(bomb||q===0||KIND[q]===GAS||R()<.5)){moveTo(i,d);return}
+  if(fall(p,d)&&(bomb||q===0||KIND[q]===GAS||R()<.5)){moveTo(i,d);if(env.grav>1&&y+2<H&&fall(p,d+W))moveTo(d,d+W);return}
   if(bomb){if(!fall(p,d))boomAt(i);return}
   const s=R()<.5?-1:1;
   for(const k of [s,-s]){const nx=x+k;if(nx>=0&&nx<W&&fall(p,d+k)){moveTo(i,d+k);return}}
@@ -419,7 +573,7 @@ function liquid(i,x,y,p){
   if(!gravOK())return;
   if(y<H-1){
     const d=i+W;
-    if(fall(p,d)){moveTo(i,d);return}
+    if(fall(p,d)){moveTo(i,d);if(env.grav>1&&y+2<H&&fall(p,d+W))moveTo(d,d+W);return}
     const s=R()<.5?-1:1;
     for(const k of [s,-s]){const nx=x+k;if(nx>=0&&nx<W&&fall(p,d+k)){moveTo(i,d+k);return}}
   }
@@ -679,11 +833,12 @@ function step(){
 const sky=new Uint32Array(N);
 function paintSky(){
   const T=env.temp;
-  const top=T<0?[14,30,58]:T>0?[40,16+(2-T)*8,30]:[11,22,48];
-  const bot=T<0?[60,100,140]:T>0?[150,70,40]:[29,62,98];
+  const top=T<=-1?[112,152,214]:T===1?[255,176,128]:T>=2?[247,128,92]:[112,192,244];
+  const bot=T<=-1?[188,212,240]:T===1?[255,222,184]:T>=2?[255,196,150]:[198,232,253];
   for(let y=0;y<H;y++){
     const f=y/H,r=top[0]+(bot[0]-top[0])*f|0,g=top[1]+(bot[1]-top[1])*f|0,b=top[2]+(bot[2]-top[2])*f|0;
-    for(let x=0;x<W;x++){const star=T<=0&&y<H*.45&&((x*7919+y*104729)%997)<5;sky[y*W+x]=star?pack(200,215,240):pack(r,g,b)}
+    const c=pack(r,g,b);
+    for(let x=0;x<W;x++)sky[y*W+x]=c;
   }
 }
 function render(){
@@ -779,9 +934,15 @@ function island(){
   const wl=Math.floor(H*.5),bed=seabed(),ix=W*.56,hw=W*.24,peak=wl-Math.floor(H*.07),top=new Int32Array(W).fill(H);
   for(let x=0;x<W;x++){
     const d=(x-ix)/hw;
-    if(Math.abs(d)<1){const yt=Math.round(bed[x]-Math.pow(Math.cos(d*Math.PI/2),.8)*(bed[x]-peak));top[x]=yt;for(let y=yt;y<bed[x];y++)set(y*W+x,y<yt+4?SAND:ROCK)}
+    if(Math.abs(d)<1)top[x]=Math.round(bed[x]-Math.pow(Math.cos(d*Math.PI/2),.3)*(bed[x]-peak));
     const r=(x-W*.14)/(W*.06);
     if(Math.abs(r)<1){const yt=Math.round(bed[x]-Math.cos(r*Math.PI/2)*(bed[x]-(wl-3)));for(let y=yt;y<bed[x];y++)set(y*W+x,ROCK)}
+  }
+  for(let x=0;x<W;x++){
+    if(top[x]>=H)continue;
+    const sl=Math.max(Math.abs(top[x]-(x>0?top[x-1]:top[x])),Math.abs(top[x]-(x<W-1?top[x+1]:top[x])));
+    const sandDepth=sl<=1?6:sl<=2?2:0;
+    for(let y=top[x];y<bed[x];y++)set(y*W+x,y<top[x]+sandDepth?SAND:ROCK);
   }
   fillWater(wl);
   const tx=Math.round(ix+hw*.12),base=top[tx]-1,len=Math.floor(H*.15);let px=tx,py=base;
@@ -829,48 +990,227 @@ function lab(){
   rect(Math.floor(W*.82),ly-4,Math.floor(W*.87),ly+5,ICE);
 }
 
+
 // ---------- UI ----------
-const CATS=['Boom','Powders','Liquids','Solids','Gases','Life','Machines','Tools'];
-const TOOLS=[
-  {id:ERASE,name:'Eraser',bg:'repeating-linear-gradient(45deg,#e8f6f5 0 4px,#0d2a3a 4px 8px)'},
-  {id:WIND,name:'Wind',bg:'linear-gradient(135deg,#d8f3ff,#5aa9d6)'},
-  {id:HEAT,name:'Heat',bg:'radial-gradient(#ffd36b,#ff5a2a)'},
-  {id:COOL,name:'Cool',bg:'radial-gradient(#ffffff,#7fd0ff)'}];
-const items=c=>c==='Tools'?TOOLS:EL.filter(e=>e.cat===c&&!e.hide).map(e=>({id:e.id,name:e.name,bg:`rgb(${e.rgb})`}));
-const nameOf=id=>id>=200?TOOLS.find(x=>x.id===id).name:EL[id].name;
-let cat='Boom';
-const tabs=$('#tabs'),els=$('#els'),tip=$('#tip');
-function drawTabs(){tabs.innerHTML=CATS.map(c=>`<button class="tab${c==='Boom'?' boom':''}" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}
-function drawEls(){els.innerHTML=items(cat).map(it=>`<button class="el" data-id="${it.id}" aria-pressed="${it.id===cur}"><i style="background:${it.bg}"></i><span>${it.name}</span></button>`).join('')}
-function drawTip(){const n=nameOf(cur);tip.innerHTML=`<b>${n}.</b> ${TIPS[n]||''}`}
-tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cat=b.dataset.c;drawTabs();drawEls()});
-els.addEventListener('click',e=>{const b=e.target.closest('.el');if(!b)return;cur=+b.dataset.id;drawEls();drawTip()});
+const ICON={Sand:'🏖️',Dirt:'🟤',Salt:'🧂',Snow:'☃️',Ash:'🌑',Water:'💧','Salt water':'🌊',Oil:'🛢️',Lava:'🌋',Acid:'🧪',Mercury:'🪩',
+  Rock:'🪨',Wood:'🪵',Metal:'🔩',Glass:'🪟',Ice:'🧊',Wall:'🧱',Fire:'🔥',Smoke:'🌫️',Steam:'♨️',Gas:'⛽','Toxic gas':'☣️',Cloud:'☁️',Spark:'⚡',
+  Bomb:'💣',Nuke:'☢️',Gunpowder:'🧨','C-4':'📦',Nitro:'⚗️',Fuse:'🪢',Firework:'🎆',Lightning:'🌩️',Meteor:'☄️',
+  Seed:'🌱',Plant:'🌿',Vine:'🍃',Ant:'🐜',Fish:'🐟',Bird:'🐦',Virus:'🦠',
+  Torch:'🕯️',Cloner:'🧬','Black hole':'🕳️',Cannon:'🔫',Laser:'🔴',Eraser:'🧽',Wind:'💨',Heat:'🔥',Cool:'❄️'};
+const FACTS={
+  Sand:'Sand is tiny bits of rock, worn down by water and wind over thousands of years.',
+  Dirt:'Soil holds water, air and tiny living things that help plants grow.',
+  Salt:'Salt dissolves in water. That is why the sea tastes salty!',
+  Snow:'Snowflakes are made of ice crystals, and most of them have six sides.',
+  Ash:'Ash is what is left after something burns. The rest floats away as gas and smoke.',
+  Water:'Water flows and takes the shape of whatever container it is in.',
+  'Salt water':'Salt water freezes at a lower temperature than fresh water. That is why salt helps melt icy roads.',
+  Oil:'Oil is lighter than water, so it floats on top instead of mixing in.',
+  Lava:'Lava is melted rock from deep inside the Earth. It can be hotter than 1,000°C!',
+  Acid:'Acids can break other materials apart. Lemon juice and vinegar are weak acids.',
+  Mercury:'Mercury is the only metal that is liquid at room temperature. It is poisonous, so scientists handle it very carefully.',
+  Rock:'Some rocks form when lava cools. Others form from layers of sand squashed together over a very long time.',
+  Wood:'Wood comes from trees. It burns because it is full of carbon, a fuel for fire.',
+  Metal:'Electricity flows through metal easily. That is why wires are made of copper.',
+  Glass:'Glass is made by melting sand at very high temperatures.',
+  Ice:'Ice is frozen water. It floats because it is lighter than liquid water.',
+  Wall:'Nothing in real life is truly unbreakable, but some materials are incredibly strong.',
+  Fire:'Fire needs fuel, heat and oxygen. Take one away and the fire goes out.',
+  Smoke:'Smoke is tiny bits of unburned material carried upward by hot air.',
+  Steam:'Boiling water turns into steam. Hot air and steam rise because they are lighter than the cooler air around them.',
+  Gas:'Some gases, like stove gas, burn very easily. That is why they are kept in sealed tanks.',
+  'Toxic gas':'Some gases are poisonous. Scientists use special cabinets called fume hoods to keep them away from people.',
+  Cloud:'Clouds are made of billions of tiny water droplets or ice crystals floating in the sky.',
+  Spark:'A spark is electricity jumping through the air. It is very hot for a tiny moment.',
+  Bomb:'An explosion happens when something releases lots of energy and gas all at once.',
+  Nuke:'Nuclear energy comes from splitting tiny atoms. Power stations use it to make electricity.',
+  Gunpowder:'Gunpowder was invented in China over 1,000 years ago, and it is still used in fireworks.',
+  'C-4':'Engineers use carefully planned explosions to knock down old buildings safely.',
+  Nitro:'Some liquids are unstable. A little heat or a bump can make them react.',
+  Fuse:'A fuse burns slowly on purpose, so people have time to move far away.',
+  Firework:'Firework colours come from metals: copper makes blue, strontium makes red and sodium makes yellow.',
+  Lightning:'Lightning is a giant spark of electricity, about five times hotter than the surface of the Sun.',
+  Meteor:'Meteors are space rocks that glow as they rush through the air. Most burn up before they reach the ground.',
+  Seed:'A seed holds a tiny baby plant and the food it needs to start growing.',
+  Plant:'Plants make their own food from sunlight, water and air. This is called photosynthesis.',
+  Vine:'Vines climb up walls and trees to reach more sunlight.',
+  Ant:'Ants can carry many times their own body weight.',
+  Fish:'Fish breathe with gills, which take oxygen out of the water.',
+  Bird:'Many birds have hollow bones, which makes them light enough to fly.',
+  Virus:'Viruses are so tiny you need a powerful microscope to see them. They copy themselves inside living cells.',
+  Torch:'A flame gives off both light and heat.',
+  Cloner:'Real 3D printers can build copies of objects, one thin layer at a time.',
+  'Black hole':'A real black hole has gravity so strong that not even light can escape.',
+  Cannon:'A cannon pushes out hot gas very fast, and that pushes the cannonball forward.',
+  Laser:'A laser is a very narrow, straight beam of light. Supermarket scanners use lasers.',
+  Eraser:'Scientists often start again with a clean setup so their experiments are fair.',
+  Wind:'Wind is moving air. Warm air rises and cooler air rushes in to take its place.',
+  Heat:'Heating makes particles move faster. That is why ice melts and water boils.',
+  Cool:'Cooling slows particles down. Slow them down enough and water freezes into ice.'};
+const CATS=[{id:'Boom',e:'💥',c:'#FF856F'},{id:'Powders',e:'🌫️',c:'#FFD66B'},{id:'Liquids',e:'💧',c:'#62B5F5'},{id:'Solids',e:'🧱',c:'#A995F5'},
+  {id:'Gases',e:'☁️',c:'#42D6C5'},{id:'Life',e:'🐛',c:'#75DDA8'},{id:'Machines',e:'⚙️',c:'#93AEDD'},{id:'Tools',e:'🛠️',c:'#FFB27A'}];
+const TOOLS=[{id:ERASE,name:'Eraser',rgb:[255,214,107]},{id:WIND,name:'Wind',rgb:[170,222,250]},{id:HEAT,name:'Heat',rgb:[255,133,111]},{id:COOL,name:'Cool',rgb:[150,212,255]}];
+const items=c=>c==='Tools'?TOOLS:EL.filter(e=>e.cat===c&&!e.hide).map(e=>({id:e.id,name:e.name,rgb:e.rgb}));
+const itemOf=id=>id>=200?TOOLS.find(x=>x.id===id):EL[id];
+const catOf=id=>id>=200?'Tools':EL[id].cat;
+const colorOf=c=>CATS.find(x=>x.id===c).c;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const prefs={shake:true,flash:true,facts:true,fps:true};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('pl-prefs')||'{}'))}catch(_){}
+const savePrefs=()=>{try{localStorage.setItem('pl-prefs',JSON.stringify(prefs))}catch(_){}};
+
+let cat=catOf(cur);
+const catsEl=$('#cats'),matsEl=$('#mats'),panel=$('#panel'),handle=$('#handle'),toastEl=$('#toast');
+const mq=matchMedia('(max-width: 899px)');
+const drawerMode=()=>mq.matches;
+function setDrawer(open){panel.classList.toggle('open',open);handle.setAttribute('aria-expanded',open);$('#more').textContent=open?'Close ▾':'Materials ▴'}
+handle.addEventListener('click',()=>{if(drawerMode())setDrawer(!panel.classList.contains('open'))});
+mq.addEventListener?.('change',()=>{if(!drawerMode())setDrawer(false);handle.tabIndex=drawerMode()?0:-1});
+handle.tabIndex=drawerMode()?0:-1;
+
+let tt=0;
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),1800)}
+function tile(rgb){const lt=rgb.map(v=>Math.round(v+(255-v)*.45));return `background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.6),transparent 55%),linear-gradient(160deg,rgb(${lt}),rgb(${rgb}))`}
+function popSparks(el,rgb){
+  if(reduce)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2-8;
+  const cols=[`rgb(${rgb})`,'#FFD66B','#42D6C5','#FF856F'];
+  for(let k=0;k<10;k++){
+    const s=document.createElement('span'),a=k/10*6.283+R()*.5,d=30+R()*26;
+    s.className='spark';s.style.left=cx-4+'px';s.style.top=cy-4+'px';s.style.background=cols[k%4];
+    s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),650);
+  }
+}
+function renderCats(){
+  catsEl.innerHTML=CATS.map(c=>`<button class="cat" data-c="${c.id}" style="--c:${c.c}" aria-pressed="${c.id===cat}"><span class="e">${c.e}</span>${c.id}</button>`).join('');
+}
+function renderMats(){
+  matsEl.style.setProperty('--c',colorOf(cat));
+  matsEl.innerHTML=items(cat).map((it,i)=>`<button class="mat${it.id===cur?' on':''}" data-id="${it.id}" aria-pressed="${it.id===cur}" style="--d:${i*22}ms"><span class="tile" style="${tile(it.rgb)}">${ICON[it.name]||''}</span><span>${esc(it.name)}</span></button>`).join('');
+}
+function renderNow(){
+  const it=itemOf(cur);
+  $('#curChip').innerHTML=`<span class="ce" style="${tile(it.rgb)}">${ICON[it.name]||''}</span>${esc(it.name)}`;
+}
+function renderLearn(){
+  const n=itemOf(cur).name,l=$('#learn');
+  l.hidden=!prefs.facts;
+  $('#tipText').innerHTML=`<span class="k">In the game:</span> ${esc(TIPS[n]||'')}`;
+  $('#factText').innerHTML=`<span class="k">Real science:</span> ${esc(FACTS[n]||'')}`;
+}
+catsEl.addEventListener('click',e=>{
+  const b=e.target.closest('.cat');if(!b)return;
+  cat=b.dataset.c;
+  catsEl.querySelectorAll('.cat').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  renderMats();
+  if(drawerMode())setDrawer(true);
+});
+matsEl.addEventListener('click',e=>{
+  const b=e.target.closest('.mat');if(!b)return;
+  cur=+b.dataset.id;
+  matsEl.querySelectorAll('.mat').forEach(m=>{const on=m===b;m.classList.toggle('on',on);m.setAttribute('aria-pressed',on)});
+  const it=itemOf(cur);
+  popSparks(b,it.rgb);renderNow();renderLearn();
+  if(drawerMode()){setDrawer(false);toast(`${ICON[it.name]||''} ${it.name}: draw on the world!`)}
+});
+
 function seg(id,fn){const s=$(id);s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fn(+b.dataset.v);s.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b))})}
 seg('#sizes',v=>brush=v);
 seg('#speeds',v=>speed=v);
-const pb=$('#pause');pb.onclick=()=>{paused=!paused;pb.textContent=paused?'Play':'Pause'};
-$('#temp').onchange=e=>{env.temp=+e.target.value;paintSky()};
-$('#weather').onchange=e=>{env.weather=e.target.value};
-$('#wind').onchange=e=>{env.wind=+e.target.value};
-$('#grav').onchange=e=>{env.grav=+e.target.value};
-$('#pIsland').onclick=island;$('#pVolcano').onclick=volcano;$('#pLab').onclick=lab;$('#clear').onclick=clearAll;
-drawTabs();drawEls();drawTip();
+
+// world settings
+let windStr=0,windDir=1;
+const TEMP=[[-2,'🧊','Freezing','#BFE3FF'],[-1,'❄️','Cold','#CFEAFF'],[0,'🌤️','Mild','#FFE79E'],[1,'🔥','Hot','#FFC2A8'],[2,'🥵','Scorching','#FF9E87']];
+const WEATHER=[['clear','☀️','Clear'],['rain','🌧️','Rain'],['snow','❄️','Snow'],['storm','⛈️','Storm'],['meteor','☄️','Meteors'],['acid','🧪','Acid rain']];
+const WINDS=[[0,'🍃','Calm'],[1,'💨','Breezy'],[2,'🌪️','Strong']];
+const DIRS=[[-1,'⬅️','Blow left'],[1,'➡️','Blow right']];
+const GRAV=[[0,'🪐','Zero'],[0.4,'🌙','Low'],[1,'🌍','Normal'],[2,'⬇️','High']];
+function opts(el,list,get,pick,color){
+  const draw=()=>{el.innerHTML=list.map(o=>`<button class="opt" data-v="${o[0]}" aria-pressed="${o[0]==get()}" style="--oc:${o[3]||color}"><span class="oe">${o[1]}</span>${o[2]}</button>`).join('')};
+  draw();
+  el.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;pick(b.dataset.v);el.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));worldSum()});
+}
+function setWind(){env.wind=windStr*windDir;$('#oDir').querySelectorAll('.opt').forEach(o=>o.disabled=windStr===0)}
+opts($('#oTemp'),TEMP,()=>env.temp,v=>{env.temp=+v;paintSky()});
+opts($('#oWeather'),WEATHER,()=>env.weather,v=>{env.weather=v},'#BFEFE9');
+opts($('#oWind'),WINDS,()=>windStr,v=>{windStr=+v;setWind()},'#D9F4FF');
+opts($('#oDir'),DIRS,()=>windDir,v=>{windDir=+v;setWind()},'#D9F4FF');
+opts($('#oGrav'),GRAV,()=>env.grav,v=>{env.grav=+v},'#E3DBFF');
+setWind();
+function worldSum(){
+  const f=(l,v)=>l.find(o=>o[0]==v)[1];
+  $('#wsum').textContent=f(TEMP,env.temp)+' '+f(WEATHER,env.weather)+' '+(windStr?f(WINDS,windStr)+(windDir<0?'⬅️':'➡️'):'🍃')+' '+f(GRAV,env.grav);
+}
+worldSum();
+
+// worlds
+const ART={
+  island:`<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#BFE6FF"/><circle cx="130" cy="22" r="11" fill="#FFD66B"/><rect y="62" width="160" height="38" fill="#62B5F5"/><path d="M0 70q20-5 40 0t40 0 40 0 40 0" stroke="#9AD3FA" stroke-width="3" fill="none"/><ellipse cx="80" cy="66" rx="44" ry="12" fill="#FFD66B"/><path d="M82 64c-2-14 2-26 10-34" stroke="#9A6534" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M92 30c-10-6-22-4-28 4M92 30c8-8 20-8 26 0M92 30c-4 6-4 14 0 18M92 30c6 2 12 8 12 16" stroke="#3DBE7A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 84l8-4v8zM48 84q6-6 12 0q-6 6-12 0" fill="#FF856F"/></svg>`,
+  volcano:`<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#FFE3D3"/><circle cx="96" cy="14" r="9" fill="#C9C3D6"/><circle cx="84" cy="22" r="7" fill="#D8D3E3"/><path d="M18 100L66 36h28l48 64Z" fill="#8F80BE"/><path d="M66 36h28l-6 10-6-4-6 8-6-6-4 2Z" fill="#FF856F"/><path d="M70 40q-4 20-14 30M88 42q6 18 18 26" stroke="#FF856F" stroke-width="5" fill="none" stroke-linecap="round"/><rect y="86" width="160" height="14" fill="#62B5F5"/></svg>`,
+  lab:`<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#E9E4FF"/><rect y="80" width="160" height="20" fill="#C9BEF5"/><path d="M68 18h24M74 18v24L56 74a6 6 0 0 0 5 8h38a6 6 0 0 0 5-8L86 42V18" fill="#fff" stroke="#26364A" stroke-width="3" stroke-linejoin="round"/><path d="M62 62h36l6 12a6 6 0 0 1-5 8H61a6 6 0 0 1-5-8Z" fill="#75DDA8"/><circle cx="74" cy="70" r="3" fill="#fff"/><circle cx="84" cy="64" r="2" fill="#fff"/><circle cx="80" cy="50" r="3" fill="#75DDA8"/><circle cx="76" cy="32" r="2" fill="#75DDA8"/><path d="M122 30l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#FFD66B"/><rect x="20" y="58" width="22" height="22" rx="3" fill="#FF856F"/><path d="M31 58V44" stroke="#9A6534" stroke-width="3"/></svg>`};
+const WORLDS=[{id:'island',e:'🏝️',name:'Island',desc:'Palm tree, lagoon and fish',fn:island},
+  {id:'volcano',e:'🌋',name:'Volcano',desc:'Lava pours into the sea',fn:volcano},
+  {id:'lab',e:'🧪',name:'Laboratory',desc:'Fuse, C-4, cannon and laser',fn:lab}];
+let world='island',lastWorld='island';
+const worldsEl=$('#worlds');
+function renderWorlds(){worldsEl.innerHTML=WORLDS.map(w=>`<button class="wcard" data-w="${w.id}" aria-pressed="${w.id===world}">${ART[w.id]}<b>${w.name}</b><small>${w.desc}</small></button>`).join('')}
+function popCanvas(){cv.classList.remove('pop');void cv.offsetWidth;cv.classList.add('pop')}
+function loadWorld(id,msg){const w=WORLDS.find(x=>x.id===id);w.fn();world=lastWorld=id;renderWorlds();popCanvas();toast(msg||`${w.e} ${w.name} loaded`)}
+worldsEl.addEventListener('click',e=>{const b=e.target.closest('.wcard');if(b){loadWorld(b.dataset.w);if(drawerMode())setDrawer(false)}});
+
+// floating controls
+function setPaused(v,quiet){
+  paused=v;$('#play').setAttribute('aria-pressed',!v);$('#pause').setAttribute('aria-pressed',v);
+  if(!quiet)toast(v?'⏸ Paused':'▶ Playing');
+}
+$('#play').onclick=()=>setPaused(false);
+$('#pause').onclick=()=>setPaused(true);
+$('#reset').onclick=()=>{const w=WORLDS.find(x=>x.id===lastWorld);loadWorld(lastWorld,`↻ ${w.name} reset`)};
+$('#clear').onclick=()=>{clearAll();world=null;renderWorlds();popCanvas();toast('🧽 All clear. Start building!')};
+
+// modals
+function openModal(m){m.hidden=false;m.querySelector('[data-close]').focus()}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.hidden=true)}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeModals()}));
+$('#helpBtn').onclick=()=>openModal($('#helpModal'));
+$('#setBtn').onclick=()=>openModal($('#setModal'));
+const SETS=[['shake','Screen shake','The world wobbles when things explode'],['flash','Bright flashes','A white flash for giant blasts like the Nuke'],['facts','Discover facts','Show a science fact for each material'],['fps','Speed meter','Show frames per second in the top bar']];
+const setList=$('#setList');
+setList.innerHTML=SETS.map(([k,t,d])=>`<button class="sw" role="switch" data-k="${k}" aria-checked="${prefs[k]}"><span><b>${t}</b><small>${d}</small></span><span class="tg"></span></button>`).join('');
+setList.addEventListener('click',e=>{
+  const b=e.target.closest('.sw');if(!b)return;
+  const k=b.dataset.k;prefs[k]=!prefs[k];b.setAttribute('aria-checked',prefs[k]);savePrefs();
+  if(k==='facts')renderLearn();
+  if(k==='fps')$('#fps').hidden=!prefs.fps;
+});
+$('#fps').hidden=!prefs.fps;
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModals();
+  else if(e.code==='Space'&&!e.target.closest('button,summary,input')){e.preventDefault();setPaused(!paused)}
+});
+
+renderCats();renderMats();renderNow();renderLearn();renderWorlds();
 
 // ---------- loop ----------
 paintSky();island();
-const hud=$('#hud');let frames=0,last=performance.now(),fps=60;
+const countEl=$('#count'),badgeEl=$('#badge'),fpsEl=$('#fps');
+let frames=0,last=performance.now(),fps=60;
 function frame(now){
   if(down&&pos&&!isSingle()&&cur!==WIND)paint(...pos);
   if(!paused)for(let s=0;s<speed;s++)step();
   render();
-  if(shake>.2){stage.style.transform=`translate(${(R()-.5)*shake}px,${(R()-.5)*shake}px)`;shake*=.86}
-  else if(shake){shake=0;stage.style.transform=''}
-  if(flash>.02){flashEl.style.opacity=flash*.8;flash*=.9}else if(flash){flash=0;flashEl.style.opacity=0}
+  if(shake>.2&&prefs.shake){cv.style.transform=`translate(${(R()-.5)*shake}px,${(R()-.5)*shake}px)`;shake*=.86}
+  else if(shake){shake=0;cv.style.transform=''}
+  if(flash>.02&&prefs.flash){flashEl.style.opacity=flash*.8;flash*=.9}
+  else if(flash){flash=0;flashEl.style.opacity=0}
   frames++;
   if(now-last>500){
     fps=Math.round(frames*1000/(now-last));frames=0;last=now;
     let c=0;for(let i=0;i<N;i++)if(t[i])c++;
-    hud.textContent=`${(c+fn).toLocaleString()} particles · ${fps} fps`;
+    const s=(c+fn).toLocaleString();
+    countEl.textContent=`✨ ${s} particles`;badgeEl.textContent=`✨ ${s}`;fpsEl.textContent=`${fps} fps`;
   }
   requestAnimationFrame(frame);
 }
