@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F4F8FF">
-<meta name="app-version" content="1.5.0">
+<meta name="app-version" content="1.6.0">
 <title>Particle Lagoon</title>
 <meta name="claude:search" content="A bright, child-friendly falling-sand science playground with over 45 materials: sand, water, lava, acid, fire, gases, bombs, fireworks, lightning, cannons, lasers, a black hole, plants, ants, fish and birds. Children pick colourful material cards, draw on a big pixel world, and change temperature, weather, wind and gravity, with science facts for every material. Children can also drop in fruit buddies (coconut, mango, watermelon, papaya), cats, dogs, ducks and chickens, plus balls, crates, balloons, cars, boats and rockets, then grab, throw, tie and pin them. Worlds include an island, a volcano and a laboratory. Similar to Powder Game, Powder Toy or Sandspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,7 +84,11 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 <style>
 .game{flex:1;display:flex;flex-direction:column;gap:14px;padding:0 max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left))}
 .stage{position:relative;height:60vh;border-radius:30px;overflow:hidden;border:7px solid #fff;box-shadow:0 18px 40px rgba(38,54,74,.14),0 0 0 1px var(--line);background:linear-gradient(#7CC6F5,#CDEBFF)}
-#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+.stage{touch-action:none}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.93);box-shadow:var(--shadow)}
+.zoom button{min-width:44px;height:44px;border-radius:12px;background:var(--soft);font:800 22px/1 Nunito,sans-serif}
+.zoom .zl{min-width:62px;font-size:14px}
 #cv.pop{animation:pop .45s ease-out}
 #ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes pop{from{opacity:.25;transform:scale(.985)}}
@@ -107,6 +111,7 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
     <div class="flash" id="flash"></div>
     <div class="badge" id="badge">✨ 0</div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="zoom" role="toolbar" aria-label="Zoom"><button id="zOut" aria-label="Zoom out" data-tip="Zoom out">−</button><button id="zFit" class="zl" aria-label="Show whole world" data-tip="Show whole world">100%</button><button id="zIn" aria-label="Zoom in" data-tip="Zoom in">+</button></div>
   </section>
 
 <style>
@@ -251,6 +256,7 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 .sw .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
 .sw[aria-checked=true] .tg{background:var(--teal)}
 .sw[aria-checked=true] .tg::after{transform:translateX(22px)}
+.sz{margin-top:8px;padding:12px;border-radius:18px;background:var(--soft);display:flex;flex-direction:column;gap:8px}.sz b{display:block;font-size:16px}.sz small{display:block;font-size:14px;color:var(--mute)}.sz .seg{background:#fff}
 .upd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:14px;border-radius:18px;background:#E8F4FE}
 .upd .ue{font-size:26px}
 .upd .ut{flex:1 1 180px}.upd b{display:block;font-size:16px}.upd small{display:block;font-size:14px;color:var(--mute)}
@@ -268,6 +274,7 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
       <li><span class="se">🧪</span><div><b>Choose a material</b><span>Tap a card. The ticked one is what you'll draw.</span></div></li>
       <li><span class="se">✍️</span><div><b>Draw on the world</b><span>Drag your finger or mouse. Hold still to keep pouring.</span></div></li>
       <li><span class="se">🥭</span><div><b>Meet the buddies</b><span>Drop in fruit friends, animals and objects. Use ✋ Grab to throw them, or Rope and Pin to hang them up.</span></div></li>
+      <li><span class="se">🔍</span><div><b>Zoom around</b><span>Pinch with two fingers to zoom and move. On a computer, use the mouse wheel and right-drag.</span></div></li>
       <li><span class="se">🌦️</span><div><b>Change the world</b><span>Open World Settings for heat, cold, rain, wind and gravity.</span></div></li>
       <li><span class="se">↶</span><div><b>Oops? Undo it</b><span>The Undo button takes back your last drawing, clear or world change.</span></div></li>
       <li><span class="se">🏝️</span><div><b>Try a new world</b><span>Island, Volcano or Laboratory. Reset brings it back.</span></div></li>
@@ -286,6 +293,7 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
     <button class="x" data-close aria-label="Close">✕</button>
     <h2 id="setTitle">Settings</h2>
     <div id="setList"></div>
+    <div class="sz"><span class="ut"><b>World size</b><small>Bigger worlds have more room. The world restarts when you change it.</small></span><div class="seg" id="sizeSeg" style="--sc:#42D6C5"><button data-v="small">Small</button><button data-v="big">Big</button><button data-v="huge">Huge</button></div></div>
     <div class="upd">
       <span class="ue">🚀</span>
       <span class="ut"><b>Updates</b><small id="updMsg">Version</small></span>
@@ -300,7 +308,8 @@ const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d'),stage=$('#stage'),flashEl=$('#flash');
 const box=stage.getBoundingClientRect();
 const cp=Math.max(2.5,box.width/260);
-const W=Math.max(90,Math.floor(box.width/cp)),H=Math.max(80,Math.floor(box.height/cp)),N=W*H;
+let SIZEF=1.5;try{SIZEF={small:1,big:1.5,huge:2}[JSON.parse(localStorage.getItem('pl-prefs')||'{}').size]||1.5}catch(_){}
+const W=Math.max(90,Math.floor(box.width/cp*SIZEF)),H=Math.max(80,Math.floor(box.height/cp*SIZEF)),N=W*H;
 cv.width=W;cv.height=H;
 const img=ctx.createImageData(W,H),u32=new Uint32Array(img.data.buffer);
 const R=Math.random;
@@ -1570,7 +1579,7 @@ function physDraw(){
   if(ov.width!==Math.round(cw*dpr)||ov.height!==Math.round(chh*dpr)){ov.width=Math.round(cw*dpr);ov.height=Math.round(chh*dpr)}
   octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);
   if(!bodies.length&&!fxs.length&&!ropeStart)return;
-  const s=Math.min(cw/W,chh/H),ox=(cw-W*s)/2,oy=(chh-H*s)/2;
+  const s=cam.s,ox=cam.ox,oy=cam.oy;
   octx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);
   octx.save();octx.beginPath();octx.rect(0,0,W,H);octx.clip();
   for(const b of bodies)if(b.kind==='rope'||b.kind==='spring')drawLink(octx,b);
@@ -1702,7 +1711,7 @@ const tileOf=it=>it.img?`background:#fff url(${it.img}) center/86% no-repeat`:ti
 const colorOf=c=>CATS.find(x=>x.id===c).c;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-const prefs={shake:true,flash:true,facts:true,fps:true};
+const prefs={shake:true,flash:true,facts:true,fps:true,size:'big'};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('pl-prefs')||'{}'))}catch(_){}
 const savePrefs=()=>{try{localStorage.setItem('pl-prefs',JSON.stringify(prefs))}catch(_){}};
 
@@ -1895,6 +1904,63 @@ addEventListener('keydown',e=>{
 });
 
 renderCats();renderMats();renderNow();renderLearn();renderWorlds();syncTools();
+
+// camera: zoom and pan
+const cam={z:1,ox:0,oy:0,s:1},zLbl=$('#zFit');
+const fitS=()=>Math.min(stage.clientWidth/W,stage.clientHeight/H);
+function applyCam(){
+  const cw=stage.clientWidth,chh=stage.clientHeight;
+  cam.z=Math.max(1,Math.min(8,cam.z));cam.s=fitS()*cam.z;
+  const ww=W*cam.s,hh=H*cam.s;
+  cam.ox=ww<=cw+.5?(cw-ww)/2:Math.min(0,Math.max(cw-ww,cam.ox));
+  cam.oy=hh<=chh+.5?(chh-hh)/2:Math.min(0,Math.max(chh-hh,cam.oy));
+  cv.style.width=ww+'px';cv.style.height=hh+'px';cv.style.left=cam.ox+'px';cv.style.top=cam.oy+'px';
+  zLbl.textContent=Math.round(cam.z*100)+'%';
+}
+function zoomAt(px,py,nz){const wx=(px-cam.ox)/cam.s,wy=(py-cam.oy)/cam.s;cam.z=Math.max(1,Math.min(8,nz));const sc=fitS()*cam.z;cam.ox=px-wx*sc;cam.oy=py-wy*sc;applyCam()}
+const center=()=>[stage.clientWidth/2,stage.clientHeight/2];
+$('#zIn').onclick=()=>zoomAt(...center(),cam.z*1.5);
+$('#zOut').onclick=()=>zoomAt(...center(),cam.z/1.5);
+$('#zFit').onclick=()=>{cam.z=1;applyCam()};
+const rel=e=>{const r=stage.getBoundingClientRect();return [e.clientX-r.left-stage.clientLeft,e.clientY-r.top-stage.clientTop]};
+const touches=new Map();let gest=null,panDrag=null;
+function cancelStroke(){down=false;pdown=false;grabbed=null;ropeStart=null;ropeNow=null}
+stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.zoom'))return;
+  if(e.pointerType==='mouse'&&(e.button===1||e.button===2)){panDrag={p:rel(e),ox:cam.ox,oy:cam.oy};e.stopPropagation();e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}return}
+  touches.set(e.pointerId,rel(e));
+  if(touches.size===2){cancelStroke();const [a,b]=[...touches.values()];gest={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],z:cam.z,ox:cam.ox,oy:cam.oy};e.stopPropagation()}
+  else if(gest||touches.size>2)e.stopPropagation();
+},{capture:true});
+stage.addEventListener('pointermove',e=>{
+  if(panDrag){const q=rel(e);cam.ox=panDrag.ox+q[0]-panDrag.p[0];cam.oy=panDrag.oy+q[1]-panDrag.p[1];applyCam();e.stopPropagation();return}
+  if(!touches.has(e.pointerId))return;
+  touches.set(e.pointerId,rel(e));
+  if(!gest)return;
+  e.stopPropagation();
+  if(touches.size<2)return;
+  const [a,b]=[...touches.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const s0=fitS()*gest.z,wx=(gest.m[0]-gest.ox)/s0,wy=(gest.m[1]-gest.oy)/s0;
+  cam.z=Math.max(1,Math.min(8,gest.z*d/gest.d));const sc=fitS()*cam.z;
+  cam.ox=m[0]-wx*sc;cam.oy=m[1]-wy*sc;applyCam();
+},{capture:true});
+const endTouch=e=>{if(panDrag){panDrag=null;return}touches.delete(e.pointerId);if(!touches.size)gest=null};
+stage.addEventListener('pointerup',endTouch,{capture:true});stage.addEventListener('pointercancel',endTouch,{capture:true});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+stage.addEventListener('wheel',e=>{e.preventDefault();const q=rel(e);zoomAt(q[0],q[1],cam.z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)))},{passive:false});
+new ResizeObserver(applyCam).observe(stage);
+applyCam();
+
+// world size setting
+const sizeSeg=$('#sizeSeg');
+sizeSeg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===prefs.size));
+sizeSeg.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.v===prefs.size)return;
+  prefs.size=b.dataset.v;savePrefs();
+  sizeSeg.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  toast('🌍 Building a '+b.textContent.toLowerCase()+' world…');setTimeout(()=>location.reload(),700);
+});
+try{if(matchMedia('(pointer: coarse)').matches&&!localStorage.getItem('pl-zoomtip')){setTimeout(()=>toast('🔍 Pinch with two fingers to zoom in'),2500);localStorage.setItem('pl-zoomtip','1')}}catch(_){}
 
 // ---------- loop ----------
 paintSky();island();worldExtras('island');
