@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F4F8FF">
-<meta name="app-version" content="1.6.1">
+<meta name="app-version" content="1.6.2">
 <title>Particle Lagoon</title>
 <meta name="claude:search" content="A bright, child-friendly falling-sand science playground with over 45 materials: sand, water, lava, acid, fire, gases, bombs, fireworks, lightning, cannons, lasers, a black hole, plants, ants, fish and birds. Children pick colourful material cards, draw on a big pixel world, and change temperature, weather, wind and gravity, with science facts for every material. Children can also drop in fruit buddies (coconut, mango, watermelon, papaya), cats, dogs, ducks and chickens, plus balls, crates, balloons, cars, boats and rockets, then grab, throw, tie and pin them. Worlds include an island, a volcano and a laboratory. Similar to Powder Game, Powder Toy or Sandspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -418,7 +418,7 @@ const TIPS={
 };
 
 // ---------- world state ----------
-const t=new Uint8Array(N),life=new Uint16Array(N),sh=new Uint8Array(N),aux=new Uint8Array(N),ch=new Uint8Array(N),chT=new Uint8Array(N),mv=new Uint8Array(N);
+const t=new Uint8Array(N),life=new Uint16Array(N),sh=new Uint8Array(N),aux=new Uint8Array(N),ch=new Uint8Array(N),chT=new Uint8Array(N),mv=new Uint8Array(N),crf=new Uint8Array(N);
 let tick=1,cur=BOMB,brush=3,speed=1,paused=false,shake=0,flash=0;
 const env={temp:0,weather:'clear',wind:0,grav:1};
 const booms=[];
@@ -427,7 +427,7 @@ function lifeOf(p){
   switch(p){
     case FIRE:return 30+R()*40|0;case SMOKE:return 40+R()*60|0;case STEAM:return 60+R()*90|0;
     case GASX:return 400+R()*400|0;case TOXIC:return 250+R()*250|0;case SPARK:return 6+R()*8|0;
-    case BEAM:return 2;case VINE:return 40;case VIRUS:return 250+R()*200|0;case FWORK:return 25+R()*30|0;
+    case BEAM:return 2;case VINE:return 26;case PLANT:return 8;case VIRUS:return 250+R()*200|0;case FWORK:return 25+R()*30|0;
   }
   return 0;
 }
@@ -488,7 +488,7 @@ function ignite(j,pw){
   if(q===ANT||q===FISH||q===BIRD){if(R()<.2*pw)set(j,FIRE);return}
   if(FLAM[q]&&R()<FLAM[q]*pw)setFire(j,q);
 }
-function charge(j){if(COND[t[j]]&&ch[j]===0){ch[j]=12;chT[j]=tick}}
+function charge(j){if(COND[t[j]]&&ch[j]===0&&!crf[j]){ch[j]=12;chT[j]=tick}}
 function conduct(i,x,y){
   const q=t[i];
   if(!COND[q]){ch[i]=0;return}
@@ -498,7 +498,7 @@ function conduct(i,x,y){
     for(let k=0;k<n;k++){const j=NB[k],r=t[j];if(!r)continue;
       if(COND[r])charge(j);else if(BOOM[r])boomAt(j);else if(r===FISH||r===ANT)set(j,ASH);else if(FLAM[r]>=.3)ignite(j,1)}
   }
-  ch[i]--;
+  if(--ch[i]===0)crf[i]=40;
 }
 function debrisOf(q){
   if(KIND[q]!==SOLID)return q;
@@ -599,7 +599,7 @@ function powder(i,x,y,p){
   if(bomb){if(!fall(p,d))boomAt(i);return}
   const s=R()<.5?-1:1;
   for(const k of [s,-s]){const nx=x+k;if(nx>=0&&nx<W&&fall(p,d+k)){moveTo(i,d+k);return}}
-  if(p===SEED&&(q===SAND||q===DIRT))set(i,SPROUT,8+R()*24|0);
+  if(p===SEED&&(q===SAND||q===DIRT))set(i,SPROUT,6+R()*12|0);
 }
 function liquid(i,x,y,p){
   if(p===LAVA){
@@ -767,28 +767,45 @@ function virus(i,x,y){
   if(R()<.06){const n=nb(x,y),j=NB[R()*n|0],q=t[j];
     if(q&&q!==VIRUS&&q!==WALL&&q!==METAL&&q!==GLASS&&KIND[q]!==GAS&&q!==HOLE&&q!==BEAM&&q!==BULLET)set(j,VIRUS)}
 }
+function countAround(x,y,type,diag){
+  let c=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if((!dx&&!dy)||(!diag&&dx&&dy))continue;
+    const xx=x+dx,yy=y+dy;
+    if(xx>=0&&yy>=0&&xx<W&&yy<H&&t[yy*W+xx]===type)c++;
+  }
+  return c;
+}
 function sprout(i,x,y){
   if(R()>.12)return;
   if(life[i]===0){const h=sh[i];set(i,FLOWER);sh[i]=h;const n=nb(x,y);for(let k=0;k<n;k++){const j=NB[k];if(t[j]===0){set(j,FLOWER);sh[j]=h}}return}
   const nx=x+(R()<.2?(R()<.5?-1:1):0);
-  if(y===0||nx<0||nx>=W){set(i,PLANT);return}
+  if(y===0||nx<0||nx>=W){set(i,PLANT,0);return}
   const j=(y-1)*W+nx,q=t[j];
-  if(q===0||q===WATER){
-    const l=life[i]-1,h=sh[i];set(j,SPROUT,l);sh[j]=h;set(i,PLANT);
-    if(R()<.15){const sx=x+(R()<.5?-1:1);if(sx>=0&&sx<W&&t[y*W+sx]===0)set(y*W+sx,PLANT)}
-  }else set(i,PLANT);
+  if(q===0){
+    const l=life[i]-1,h=sh[i];set(j,SPROUT,l);sh[j]=h;set(i,PLANT,0);
+    if(R()<.12){const sx=x+(R()<.5?-1:1);if(sx>=0&&sx<W&&t[y*W+sx]===0)set(y*W+sx,PLANT,0)}
+  }else set(i,PLANT,0);
 }
+// vines creep out as thin strands, branch rarely and stop after a set length
 function vine(i,x,y){
   if(!life[i]||R()>.03)return;
   const nx=x+(R()*3|0)-1,ny=y+(R()*3|0)-1;
   if(nx<0||ny<0||nx>=W||ny>=H)return;
   const j=ny*W+nx;
-  if(t[j]===0){set(j,VINE,life[i]-1);if(R()<.75)life[i]=0}
+  if(t[j]!==0||countAround(nx,ny,VINE,true)>2)return;
+  set(j,VINE,life[i]-1);
+  life[i]=R()<.08?life[i]>>1:0;
 }
+// plants grow a few cells into water (up or sideways, like seaweed), then stop
 function plant(i,x,y){
-  if(R()>.1)return;
-  const n=nb(x,y);
-  for(let k=0;k<n;k++){const j=NB[k];if(t[j]===WATER&&R()<.2)set(j,PLANT)}
+  if(!life[i]||R()>.05)return;
+  const r=R(),dx=r<.25?-1:r<.5?1:0,dy=dx?0:-1,nx=x+dx,ny=y+dy;
+  if(nx<0||ny<0||nx>=W)return;
+  const j=ny*W+nx;
+  if(t[j]!==WATER||countAround(nx,ny,PLANT,false)>1)return;
+  set(j,PLANT,life[i]-1);
+  life[i]=R()<.15?life[i]-1:0;
 }
 function ant(i,x,y){
   if(R()<.5)return;
@@ -874,7 +891,7 @@ function step(){
     for(let k=0;k<W;k++){
       const x=ltr?k:W-1-k,i=y*W+x,p=t[i];
       if(!p)continue;
-      if(ch[i])conduct(i,x,y);
+      if(ch[i])conduct(i,x,y);else if(crf[i])crf[i]--;
       if(mv[i]===tick)continue;
       const f=UPD[p];if(f)f(i,x,y,p);
     }
@@ -977,7 +994,7 @@ const stop=()=>{down=false};
 cv.addEventListener('pointerup',stop);cv.addEventListener('pointercancel',stop);
 
 // ---------- worlds ----------
-function clearAll(){t.fill(0);life.fill(0);aux.fill(0);ch.fill(0);fn=0;booms.length=0;physClear()}
+function clearAll(){t.fill(0);life.fill(0);aux.fill(0);ch.fill(0);crf.fill(0);fn=0;booms.length=0;physClear()}
 function rect(x0,y0,x1,y1,p){for(let y=Math.max(0,y0|0);y<=Math.min(H-1,y1|0);y++)for(let x=Math.max(0,x0|0);x<=Math.min(W-1,x1|0);x++)set(y*W+x,p)}
 function ellipse(cx,cy,rx,ry,p){for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){if((x*x)/(rx*rx)+(y*y)/(ry*ry)>1)continue;const xx=cx+x,yy=cy+y;if(xx>=0&&yy>=0&&xx<W&&yy<H&&R()<.85)set(yy*W+xx,p)}}
 function seabed(){const top=new Int32Array(W);for(let x=0;x<W;x++){top[x]=H-Math.floor(H*.08+3*Math.sin(x*.15)+2*Math.sin(x*.05+1));for(let y=top[x];y<H;y++)set(y*W+x,ROCK)}return top}
@@ -1838,7 +1855,7 @@ function snapshot(){hist.push({t:t.slice(),l:life.slice(),s:sh.slice(),a:aux.sli
 function undo(){
   const h=hist.pop();
   if(!h){toast('Nothing to undo');return}
-  t.set(h.t);life.set(h.l);sh.set(h.s);aux.set(h.a);ch.fill(0);fn=0;booms.length=0;bodies=h.b;grabbed=null;ropeStart=null;
+  t.set(h.t);life.set(h.l);sh.set(h.s);aux.set(h.a);ch.fill(0);crf.fill(0);fn=0;booms.length=0;bodies=h.b;grabbed=null;ropeStart=null;
   undoBtn.disabled=!hist.length;popCanvas();toast('↶ Undone');
 }
 undoBtn.onclick=undo;
