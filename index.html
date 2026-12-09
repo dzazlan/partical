@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F4F8FF">
+<meta name="app-version" content="1.4.0">
 <title>Particle Lagoon</title>
 <meta name="claude:search" content="A bright, child-friendly falling-sand science playground with over 45 materials: sand, water, lava, acid, fire, gases, bombs, fireworks, lightning, cannons, lasers, a black hole, plants, ants, fish and birds. Children pick colourful material cards, draw on a big pixel world, and change temperature, weather, wind and gravity, with science facts for every material. Worlds include an island, a volcano and a laboratory. Similar to Powder Game, Powder Toy or Sandspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +40,7 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 .stats{display:flex;align-items:center;gap:8px}
 .pill{background:#fff;border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fps{color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ibtn{width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
+.ibtn{position:relative;width:46px;height:46px;border-radius:16px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
 .ibtn svg{width:24px;height:24px}
 .sep{flex:none;width:2px;margin:9px 2px;border-radius:2px;background:var(--line)}
 .cb.tool{font-size:22px;line-height:1}
@@ -247,6 +248,13 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
 .sw .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
 .sw[aria-checked=true] .tg{background:var(--teal)}
 .sw[aria-checked=true] .tg::after{transform:translateX(22px)}
+.upd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:14px;border-radius:18px;background:#E8F4FE}
+.upd .ue{font-size:26px}
+.upd .ut{flex:1 1 180px}.upd b{display:block;font-size:16px}.upd small{display:block;font-size:14px;color:var(--mute)}
+.ubtn{min-height:46px;padding:0 18px;border-radius:14px;background:var(--blue);color:#0F2A44;font-weight:800;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.ubtn.go{background:var(--green)}
+.ubtn:disabled{opacity:.6}
+.ibtn.dot::after{content:"";position:absolute;top:7px;right:7px;width:11px;height:11px;border-radius:50%;background:var(--coral);border:2px solid #fff}
 </style>
 <div class="modal" id="helpModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -274,6 +282,11 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
     <button class="x" data-close aria-label="Close">✕</button>
     <h2 id="setTitle">Settings</h2>
     <div id="setList"></div>
+    <div class="upd">
+      <span class="ue">🚀</span>
+      <span class="ut"><b>Updates</b><small id="updMsg">Version</small></span>
+      <button class="ubtn" id="updBtn">Check for updates</button>
+    </div>
   </div>
 </div>
 
@@ -1222,8 +1235,78 @@ setList.addEventListener('click',e=>{
   const k=b.dataset.k;prefs[k]=!prefs[k];b.setAttribute('aria-checked',prefs[k]);savePrefs();
   if(k==='facts')renderLearn();
   if(k==='fps')$('#fps').hidden=!prefs.fps;
+
+// updates
+const APP_VERSION=document.querySelector('meta[name="app-version"]').content;
+const updBtn=$('#updBtn'),updMsg=$('#updMsg');
+let updState='idle',newVer='';
+updMsg.textContent=`You have version ${APP_VERSION}`;
+async function latestVersion(){
+  const url=new URL('index.html',location.href);url.searchParams.set('nocache',Date.now());
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok)throw new Error('http');
+  const m=(await r.text()).match(/name="app-version" content="([^"]+)"/);
+  if(!m)throw new Error('none');
+  return m[1];
+}
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+function showUpd(state){
+  updState=state;updBtn.disabled=state==='checking';updBtn.classList.toggle('go',state==='ready');
+  $('#setBtn').classList.toggle('dot',state==='ready');
+  if(state==='checking'){updMsg.textContent='Checking for a newer version…';updBtn.textContent='Checking…'}
+  else if(state==='ready'){updMsg.textContent=`Version ${newVer} is ready! Your world will restart.`;updBtn.textContent='Update now'}
+  else if(state==='latest'){updMsg.textContent=`You have the newest version (${APP_VERSION}) ✓`;updBtn.textContent='Check again'}
+  else if(state==='error'){updMsg.textContent="Couldn't check right now. Reload to get the newest version.";updBtn.textContent='Reload'}
+}
+function hardReload(){
+  if(/github\.io$/.test(location.hostname)){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
+  else location.reload();
+}
+async function checkUpdates(silent){
+  if(!silent)showUpd('checking');
+  try{const v=await latestVersion();newVer=v;if(newer(v,APP_VERSION)){showUpd('ready');if(silent)toast('🚀 New version ready! Open Settings to update.')}else if(!silent)showUpd('latest')}
+  catch(_){if(!silent)showUpd('error')}
+}
+updBtn.onclick=()=>{if(updState==='ready'||updState==='error')hardReload();else checkUpdates(false)};
+$('#setBtn').addEventListener('click',()=>{if(updState!=='ready')checkUpdates(false)});
+setTimeout(()=>checkUpdates(true),4000);
 });
 $('#fps').hidden=!prefs.fps;
+
+// updates
+const APP_VERSION=document.querySelector('meta[name="app-version"]').content;
+const updBtn=$('#updBtn'),updMsg=$('#updMsg');
+let updState='idle',newVer='';
+updMsg.textContent=`You have version ${APP_VERSION}`;
+async function latestVersion(){
+  const url=new URL('index.html',location.href);url.searchParams.set('nocache',Date.now());
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok)throw new Error('http');
+  const m=(await r.text()).match(/name="app-version" content="([^"]+)"/);
+  if(!m)throw new Error('none');
+  return m[1];
+}
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+function showUpd(state){
+  updState=state;updBtn.disabled=state==='checking';updBtn.classList.toggle('go',state==='ready');
+  $('#setBtn').classList.toggle('dot',state==='ready');
+  if(state==='checking'){updMsg.textContent='Checking for a newer version…';updBtn.textContent='Checking…'}
+  else if(state==='ready'){updMsg.textContent=`Version ${newVer} is ready! Your world will restart.`;updBtn.textContent='Update now'}
+  else if(state==='latest'){updMsg.textContent=`You have the newest version (${APP_VERSION}) ✓`;updBtn.textContent='Check again'}
+  else if(state==='error'){updMsg.textContent="Couldn't check right now. Reload to get the newest version.";updBtn.textContent='Reload'}
+}
+function hardReload(){
+  if(/github\.io$/.test(location.hostname)){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}
+  else location.reload();
+}
+async function checkUpdates(silent){
+  if(!silent)showUpd('checking');
+  try{const v=await latestVersion();newVer=v;if(newer(v,APP_VERSION)){showUpd('ready');if(silent)toast('🚀 New version ready! Open Settings to update.')}else if(!silent)showUpd('latest')}
+  catch(_){if(!silent)showUpd('error')}
+}
+updBtn.onclick=()=>{if(updState==='ready'||updState==='error')hardReload();else checkUpdates(false)};
+$('#setBtn').addEventListener('click',()=>{if(updState!=='ready')checkUpdates(false)});
+setTimeout(()=>checkUpdates(true),4000);
 addEventListener('keydown',e=>{
   if(e.key==='Escape')closeModals();
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}

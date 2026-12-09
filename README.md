@@ -20,3 +20,6 @@ Island, Volcano and Lab presets.
 
 ## Play
 Open `index.html` in a browser, or turn on GitHub Pages for this repo (Settings → Pages → Deploy from branch `main`).
+
+## Releasing an update
+Bump `<meta name="app-version" content="…">` in `index.html` with every change. Players see "New version ready" in Settings (and a dot on the gear) and can tap **Update now**.
