@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F4F8FF">
-<meta name="app-version" content="1.7.0">
+<meta name="app-version" content="1.8.0">
 <title>Particle Lagoon</title>
 <meta name="claude:search" content="A bright, child-friendly falling-sand science playground with over 45 materials: sand, water, lava, acid, fire, gases, bombs, fireworks, lightning, cannons, lasers, a black hole, plants, ants, fish and birds. Children pick colourful material cards, draw on a big pixel world, and change temperature, weather, wind and gravity, with science facts for every material. Children can also drop in fruit buddies (coconut, mango, watermelon, papaya), cats, dogs, ducks and chickens, plus balls, crates, balloons, cars, boats and rockets, then grab, throw, tie and pin them. Worlds include an island, a volcano and a laboratory. Similar to Powder Game, Powder Toy or Sandspiel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -282,6 +282,7 @@ h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
       <li><span class="se">🧪</span><div><b>Choose a material</b><span>Tap a card. The ticked one is what you'll draw.</span></div></li>
       <li><span class="se">✍️</span><div><b>Draw on the world</b><span>Drag your finger or mouse. Hold still to keep pouring.</span></div></li>
       <li><span class="se">🥭</span><div><b>Meet the buddies</b><span>Drop in fruit friends, animals and objects. Use ✋ Grab to throw them, or Rope and Pin to hang them up.</span></div></li>
+      <li><span class="se">🔫</span><div><b>Blasters</b><span>In Objects. Drop one next to a buddy to hand it over, or grab it to aim. Tap it with Grab to keep it firing.</span></div></li>
       <li><span class="se">🩹</span><div><b>Bumps and bandages</b><span>Big falls, blasts and burns hurt an arm, leg or head. Tap with a Healing potion to make them all better.</span></div></li>
       <li><span class="se">🔍</span><div><b>Zoom around</b><span>Pinch with two fingers to zoom and move. On a computer, use the mouse wheel and right-drag.</span></div></li>
       <li><span class="se">🌦️</span><div><b>Change the world</b><span>Open World Settings for heat, cold, rain, wind and gravity.</span></div></li>
@@ -1124,10 +1125,16 @@ const SPAWN=[
   {key:'balloon',name:'Balloon',cat:'Objects',kind:'balloon',rgb:[255,120,170]},
   {key:'car',name:'Car',cat:'Objects',kind:'car',rgb:[255,107,90]},
   {key:'boat',name:'Boat',cat:'Objects',kind:'boat',rgb:[98,181,245]},
-  {key:'rocket',name:'Rocket',cat:'Objects',kind:'rocket',rgb:[230,230,240]}];
+  {key:'rocket',name:'Rocket',cat:'Objects',kind:'rocket',rgb:[230,230,240]},
+  {key:'water',name:'Water blaster',cat:'Objects',kind:'gun',rgb:[98,181,245]},
+  {key:'foam',name:'Foam blaster',cat:'Objects',kind:'gun',rgb:[255,159,67]},
+  {key:'bubble',name:'Bubble blaster',cat:'Objects',kind:'gun',rgb:[255,150,200]},
+  {key:'flame',name:'Flame blaster',cat:'Objects',kind:'gun',rgb:[255,107,90]},
+  {key:'laser',name:'Laser blaster',cat:'Objects',kind:'gun',rgb:[169,149,245]},
+  {key:'pellet',name:'Pellet blaster',cat:'Objects',kind:'gun',rgb:[120,135,155]}];
 const PTOOLS=[{id:GRAB,name:'Grab',rgb:[255,214,170]},{id:ROPE,name:'Rope',rgb:[214,170,120]},{id:SPRING,name:'Spring',rgb:[200,210,225]},{id:PIN,name:'Pin',rgb:[255,133,111]}];
 const SAYS={
-  buddy:{hurt:['Ouch!','Oof!','Yikes!','Ow ow!'],hot:['Hot hot hot!','Ouch, hot!','Yikes!'],blast:['Woah!','Kaboom!','Wheee!'],zap:['Bzzt!','Zap!'],acid:['Eww!','Icky!'],cold:['Brrr!'],wet:['Splash!'],hi:['Hi!','Hello!','Yay!'],arm:['Ow, my arm!','My arm!'],leg:['Ow, my leg!','My leg!'],head:['Ouch, my head!','Bonk!'],cant:["I can't stand up!",'Help, my legs!'],better:['Feeling better!'],heal:['All better!','Yay, healed!'],grow:['I am HUGE!','Woah, big!'],shrink:['I am tiny!','Eek, so small!'],float:['Wheee, floating!'],bouncy:['Boing boing!'],rainbow:['So colourful!']},
+  buddy:{hurt:['Ouch!','Oof!','Yikes!','Ow ow!'],hot:['Hot hot hot!','Ouch, hot!','Yikes!'],blast:['Woah!','Kaboom!','Wheee!'],zap:['Bzzt!','Zap!'],acid:['Eww!','Icky!'],cold:['Brrr!'],wet:['Splash!'],hi:['Hi!','Hello!','Yay!'],arm:['Ow, my arm!','My arm!'],leg:['Ow, my leg!','My leg!'],head:['Ouch, my head!','Bonk!'],cant:["I can't stand up!",'Help, my legs!'],better:['Feeling better!'],heal:['All better!','Yay, healed!'],grow:['I am HUGE!','Woah, big!'],shrink:['I am tiny!','Eek, so small!'],float:['Wheee, floating!'],bouncy:['Boing boing!'],rainbow:['So colourful!'],boop:['Boop!','Hey!','Tickles!']},
   cat:{hurt:['Mrrow!','Hiss!'],hot:['Hiss!'],blast:['MEOW!'],zap:['Mrrp?!'],acid:['Hiss!'],cold:['Mew...'],wet:['Hiss! No baths!'],hi:['Meow!','Purr...']},
   dog:{hurt:['Yelp!','Arf!'],hot:['Yip yip!'],blast:['Woof?!'],zap:['Arf?!'],acid:['Bleh!'],cold:['Brrr woof'],wet:['Splashy!'],hi:['Woof!','Arf arf!']},
   duck:{hurt:['Quack!'],hot:['QUACK!'],blast:['Quaaack!'],zap:['Qu-qu-quack!'],acid:['Quack?'],cold:['Quack brrr'],wet:['Quack!'],hi:['Quack!']},
@@ -1178,6 +1185,10 @@ function build(item,x,y){
     b.sticks=[S(p[0],p[1]),S(p[1],p[2]),S(p[2],p[3]),S(p[3],p[0]),S(p[0],p[2]),S(p[1],p[3])];
   }else if(k==='potion'){
     b.kind='bottle';b.pts=[P(x,y,1.2)];b.float=1.4;b.bounce=.25;b.fric=.7;
+  }else if(k==='gun'){
+    p=[P(x,y,1,{ghost:1}),P(x+6*b.dir,y,1,{ghost:1})];
+    b.pts=p;b.float=.9;b.bounce=.2;b.fric=.6;b.cool=0;b.flash=0;b.on=false;
+    b.sticks=[S(p[0],p[1])];
   }else if(k==='rocket'){
     p=[P(x+(R()-.5)*1.6,y,1.2),P(x,y+9,1.4)];
     b.pts=p;b.float=1;b.bounce=.1;b.fuel=130;b.wait=40;
@@ -1198,6 +1209,15 @@ function spawn(item,x,y){
   const b=build(item,x,y);
   const bb=bodyBounds(b);shiftBody(b,0,y-(bb.y0+bb.y1)/2);
   for(let k=0;k<50&&blocked(b);k++)shiftBody(b,0,-1);
+  if(item.kind==='gun'){
+    const n=nearestPoint(x,y,8,o=>living(o));
+    if(n){
+      let hand=n.p;if(n.b.kind==='buddy'){const h1=n.b.pts[4],h2=n.b.pts[6];hand=((h1.x-x)**2+(h1.y-y)**2<(h2.x-x)**2+(h2.y-y)**2)?h1:h2}
+      const d=n.b.dir||1;shiftBody(b,hand.x-b.pts[0].x,hand.y-b.pts[0].y);
+      b.pts[1].x=b.pts[1].ox=hand.x+6*d;b.pts[1].y=b.pts[1].oy=hand.y;
+      const st=S(b.pts[0],hand,1);st.len=.4;b.sticks.push(st);say(n.b,'hi',true);
+    }
+  }
   if(item.kind==='balloon'){
     const tail=b.pts[4],n=nearestPoint(tail.x,tail.y+2,7,q=>q!==b);
     if(n){shiftBody(b,n.p.x-tail.x,n.p.y-tail.y-.2);b.sticks.push(S(b.pts[4],n.p,1));b.sticks[b.sticks.length-1].len=.5}
@@ -1276,6 +1296,54 @@ function injure(b,i,amt){
   if(L==='head')b.dizzy=Math.max(b.dizzy,150);
 }
 const hurtLegs=b=>{const j=b.inj||{};return b.kind==='buddy'?(j.lL>0)+(j.lR>0):b.kind==='quad'?(j.fl>0)+(j.fr>0)+(j.bl>0)+(j.br>0):(j.lL>0)+(j.lR>0)};
+// blasters
+const GUN={water:{every:2,col:[98,181,245]},foam:{every:12,col:[255,159,67]},bubble:{every:5,col:[255,150,200]},flame:{every:1,col:[255,107,90]},laser:{every:1,col:[169,149,245]},pellet:{every:9,col:[120,135,155]}};
+function holderOf(g){for(const s of g.sticks){const o=!g.pts.includes(s.a)?s.a:!g.pts.includes(s.b)?s.b:null;if(o){const h=bodies.find(b=>b!==g&&b.pts.includes(o));if(h)return h}}return null}
+function rayCast(x,y,dx,dy,len,skip){
+  for(let d=1;d<len;d+=.7){
+    const px=x+dx*d,py=y+dy*d,ix=Math.floor(px),iy=Math.floor(py);
+    if(ix<0||iy<0||ix>=W||iy>=H)return null;
+    for(const b of bodies){if(skip.includes(b)||b.kind==='rope'||b.kind==='spring')continue;for(const p of b.pts){if(p.ghost&&b.kind!=='balloon')continue;if((p.x-px)**2+(p.y-py)**2<(p.r+.4)**2)return {b,p,x:px,y:py,d}}}
+    const q=t[iy*W+ix];if(q&&(KIND[q]===SOLID||KIND[q]===POW))return {j:iy*W+ix,x:px,y:py,d};
+  }
+  return null;
+}
+function gunBehave(b){
+  const g=b.pts[0],m=b.pts[1],holder=holderOf(b),held=grabbed&&grabbed.b===b;
+  if(holder&&living(holder)&&!holder.dizzy){const d=holder.dir||1;m.x+=((g.x+6*(b.sc||1)*d)-m.x)*.25;m.y+=(g.y-m.y)*.25}
+  if(b.flash)b.flash--;
+  const firing=held||b.on||(holder&&living(holder)&&!holder.dizzy&&(b.age%150)<80);
+  if(!firing||--b.cool>0)return;
+  const G0=GUN[b.key];b.cool=G0.every;b.flash=3;
+  let dx=m.x-g.x,dy=m.y-g.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+  const mx=m.x+dx*1.2,my=m.y+dy*1.2,skip=[b];if(holder)skip.push(holder);
+  if(b.key==='water'){
+    for(let k=0;k<3;k++)spawnF(mx,my,dx*2.3+(R()-.5)*.35,dy*2.3+(R()-.5)*.35,WATER,240);
+    const h=rayCast(mx,my,dx,dy,40,skip);if(h&&h.b){h.b.soot=Math.max(0,h.b.soot-.08);h.b.acid=Math.max(0,h.b.acid-.08);h.p.ox-=dx*.3;if(living(h.b)&&R()<.05)say(h.b,'wet')}
+  }else if(b.key==='flame'){
+    for(let k=0;k<2;k++)spawnF(mx,my,dx*1.8+(R()-.5)*.5,dy*1.8+(R()-.5)*.5,FIRE,22+R()*10);
+    const h=rayCast(mx,my,dx,dy,18,skip);if(h&&h.b)hurt(h.b,'hot');
+  }else if(b.key==='bubble'){
+    spawnF(mx,my,dx*1.1+(R()-.5)*.4,dy*1.1-.2,STEAM,26);
+    const h=rayCast(mx,my,dx,dy,30,skip);if(h&&h.b&&R()<.3){h.b.floatT=Math.max(h.b.floatT||0,70);if(living(h.b)&&R()<.2)say(h.b,'float')}
+  }else if(b.key==='laser'){
+    const h=rayCast(mx,my,dx,dy,140,skip),len=h?h.d:140;
+    for(let d=0;d<len;d+=.7){const ix=Math.floor(mx+dx*d),iy=Math.floor(my+dy*d);if(ix<0||iy<0||ix>=W||iy>=H)break;const j=iy*W+ix,q=t[j];if(q===0||q===BEAM){t[j]=BEAM;life[j]=2;mv[j]=tick;ch[j]=0}}
+    if(h){if(h.j!==undefined)zap(h.j);else hurt(h.b,'hot')}
+  }else{
+    const foam=b.key==='foam',h=rayCast(mx,my,dx,dy,110,skip),len=h?h.d:110,c=foam?[255,159,67]:[255,230,140];
+    for(let k=0;k<3;k++)spawnF(mx+dx*len*k/3,my+dy*len*k/3,dx*.4,dy*.4,EMBER,4,pack(c[0],c[1],c[2]));
+    g.ox+=dx*.25;g.oy+=dy*.25;
+    if(h&&h.b){
+      h.p.ox-=dx*(foam?1.4:2.2);h.p.oy-=dy*(foam?1.4:2.2)+.4;
+      if(foam){if(living(h.b))say(h.b,'boop',true)}else{hurt(h.b,'hurt');injure(h.b,h.b.pts.indexOf(h.p),1)}
+      if(h.b.kind==='balloon')pop(h.b);
+    }else if(h&&h.j!==undefined){
+      const ix=h.j%W,iy=h.j/W|0;
+      if(foam){sparks(ix,iy,4,c)}else{if(BOOM[t[h.j]])boomAt(h.j);else if(t[h.j]!==WALL&&t[h.j]!==METAL&&R()<.5){spawnF(ix+.5,iy+.5,-dx*(.5+R()),-1-R(),debrisOf(t[h.j]),240);set(h.j,EMPTY)}sparks(ix,iy,6,c)}
+    }
+  }
+}
 function rocketBurst(b){
   b.dead=1;const p=b.pts[0],c1=FWC[R()*8|0],c2=FWC[R()*8|0];
   for(let k=0;k<110;k++){const a=R()*6.283,s=.6+R()*2.4,c=k%3?c1:c2;spawnF(p.x,p.y,Math.cos(a)*s,Math.sin(a)*s,EMBER,35+R()*35,pack(c[0],c[1],c[2]))}
@@ -1455,6 +1523,8 @@ function behave(b){
     if(b.age%90===0){const x=p[0].x;if(Math.abs(x-b.lastX)<1)b.dir=-b.dir;b.lastX=x}
   }else if(b.kind==='ball'){
     b.ang+=(p[0].x-p[0].ox)/3;
+  }else if(b.kind==='gun'){
+    gunBehave(b);
   }else if(b.kind==='rocket'){
     if(b.wait>0){b.wait--;if(b.wait%10===0)fxs.push({x:p[0].x,y:p[0].y-3,text:String(Math.ceil(b.wait/10)||'Go!'),life:12})}
     else if(b.fuel>0){
@@ -1520,7 +1590,7 @@ cv.addEventListener('pointerdown',e=>{
   if(cur>=SP){
     const it=SPAWN[cur-SP];
     if(spawn(it,x,y)&&!tippedGrab&&it.kind!=='rocket'){tippedGrab=true;setTimeout(()=>toast('Tip: use ✋ Grab to pick them up and throw!'),900)}
-  }else if(cur===GRAB){const n=nearestPoint(x,y,8,b=>b.kind!=='rope');if(n){grabbed={p:n.p,b:n.b,tx:x,ty:y};if(living(n.b)&&R()<.5)say(n.b,'blast',true)}}
+  }else if(cur===GRAB){const n=nearestPoint(x,y,8,b=>b.kind!=='rope');if(n){grabbed={p:n.p,b:n.b,tx:x,ty:y,t0:performance.now(),x0:x,y0:y};if(living(n.b)&&R()<.5)say(n.b,'blast',true)}}
   else if(cur===ROPE||cur===SPRING){ropeStart=anchorAt(x,y);ropeNow=[x,y]}
   else if(cur===PIN){const n=nearestPoint(x,y,5);if(n){n.p.pin=n.p.pin?null:{x:n.p.x,y:n.p.y};toast(n.p.pin?'📌 Pinned':'📌 Unpinned')}else toast('Tap on a buddy or object to pin it')}
 });
@@ -1534,6 +1604,7 @@ cv.addEventListener('pointermove',e=>{
 });
 function pUp(e){
   pdown=false;
+  if(grabbed&&grabbed.b.kind==='gun'&&performance.now()-grabbed.t0<250&&Math.hypot(grabbed.tx-grabbed.x0,grabbed.ty-grabbed.y0)<1.5){const b=grabbed.b;b.on=!b.on;toast(b.on?'🔫 Blaster on: it keeps firing':'Blaster off')}
   if(grabbed){const p=grabbed.p,v=Math.hypot(p.x-p.ox,p.y-p.oy);if(v>1.6&&living(grabbed.b))say(grabbed.b,'blast',true);grabbed=null}
   if(ropeStart){const [x,y]=ropeNow;makeLink(ropeStart,anchorAt(x,y),cur===SPRING);ropeStart=null;ropeNow=null}
 }
@@ -1730,6 +1801,22 @@ function bubble(c,x,y,text,s){
   c.beginPath();c.moveTo(x-fs*.35,by+h);c.lineTo(x,by+h+fs*.6);c.lineTo(x+fs*.35,by+h);c.stroke();
   c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';c.fillText(text,bx+w/2,by+h/2+fs*.05);
 }
+function drawGun(c,b){
+  const g=b.pts[0],m=b.pts[1],a=Math.atan2(m.y-g.y,m.x-g.x),k=b.sc||1,flip=Math.abs(a)>Math.PI/2?-1:1;
+  const col=`rgb(${GUN[b.key].col})`,dark='#3B4A5E';
+  c.save();c.translate(g.x,g.y);c.rotate(a);c.scale(k,k*flip);c.lineWidth=.22;c.strokeStyle=INK;
+  c.beginPath();c.roundRect(-.6,.2,1.6,2.6,.5);c.fillStyle=dark;c.fill();c.stroke();
+  c.beginPath();c.roundRect(-1.2,-1.2,6.4,2.2,.8);c.fillStyle=col;c.fill();c.stroke();
+  c.beginPath();c.roundRect(5,-.75,1.8,1.3,.4);c.fillStyle=b.key==='laser'?'#E8DEFF':dark;c.fill();c.stroke();
+  if(b.key==='water'){c.beginPath();c.ellipse(1.6,-1.9,1.5,1,0,0,6.283);c.fillStyle='#FFB020';c.fill();c.stroke()}
+  if(b.key==='bubble'){c.beginPath();c.arc(6.9,-.1,1.1,0,6.283);c.lineWidth=.3;c.strokeStyle='#fff';c.stroke()}
+  if(b.key==='flame'){c.fillStyle='#FFD66B';c.beginPath();c.moveTo(1,-.2);c.quadraticCurveTo(1.6,-1.2,2.2,-.2);c.quadraticCurveTo(1.6,.4,1,-.2);c.fill()}
+  if(b.key==='pellet'){c.fillStyle='#42D6C5';c.fillRect(.4,-.4,3.2,.5)}
+  if(b.key==='foam'){c.fillStyle='#62B5F5';c.fillRect(.2,-1.2,.6,2.2);c.fillRect(2.4,-1.2,.6,2.2)}
+  if(b.on){circle(c,-.3,-.1,.35,'#75DDA8')}
+  if(b.flash&&b.key!=='laser'&&b.key!=='water'&&b.key!=='bubble'){c.beginPath();c.moveTo(7,-.9);c.lineTo(8.6,-.1);c.lineTo(7,.7);c.closePath();c.fillStyle='#FFD66B';c.fill()}
+  c.restore();
+}
 function drawBottle(c,x,y,key,k){
   const col=POTC[key];c.save();c.translate(x,y);c.scale(k,k);
   c.beginPath();c.moveTo(-.55,-2.6);c.lineTo(.55,-2.6);c.lineTo(.55,-1.2);c.arc(0,.5,1.8,-1.25,4.39);c.lineTo(-.55,-2.6);c.closePath();
@@ -1745,6 +1832,7 @@ function drawBottle(c,x,y,key,k){
 }
 function drawBody(c,b){
   if(b.kind==='bottle'){drawBottle(c,b.pts[0].x,b.pts[0].y,b.key,b.sc||1);return}
+  if(b.kind==='gun'){drawGun(c,b);return}
   if(b.kind==='buddy')drawBuddy(c,b);else if(b.kind==='quad')drawQuad(c,b);else if(b.kind==='bird')drawBird(c,b);
   else if(b.kind==='rope'||b.kind==='spring')drawLink(c,b);else drawObject(c,b);
 }
@@ -1776,6 +1864,7 @@ function previewURL(item){
   const b=build(item,0,0),bb=bodyBounds(b);
   if(item.kind==='balloon'){bb.y1=bb.y0+9}
   if(item.kind==='potion'){bb.x0=-2.2;bb.x1=2.2;bb.y0=-3.6;bb.y1=2.6}
+  if(item.kind==='gun'){b.dir=1;b.pts[1].x=b.pts[0].x+6;b.pts[1].y=b.pts[0].y;bb.x0=-1.6;bb.x1=7.2;bb.y0=-3.4;bb.y1=3.4}
   const w=bb.x1-bb.x0,h=bb.y1-bb.y0,sc=Math.min(92/w,92/h);
   g.setTransform(sc,0,0,sc,56-(bb.x0+w/2)*sc,56-(bb.y0+h/2)*sc);
   drawBody(g,b);
@@ -1794,7 +1883,7 @@ function worldExtras(id){
 const ICON={Sand:'🏖️',Dirt:'🟤',Salt:'🧂',Snow:'☃️',Ash:'🌑',Water:'💧','Salt water':'🌊',Oil:'🛢️',Lava:'🌋',Acid:'🧪',Mercury:'🪩',
   Rock:'🪨',Wood:'🪵',Metal:'🔩',Glass:'🪟',Ice:'🧊',Wall:'🧱',Fire:'🔥',Smoke:'🌫️',Steam:'♨️',Gas:'⛽','Toxic gas':'☣️',Cloud:'☁️',Spark:'⚡',
   Bomb:'💣',Nuke:'☢️',Gunpowder:'🧨','C-4':'📦',Nitro:'⚗️',Fuse:'🪢',Firework:'🎆',Lightning:'🌩️',Meteor:'☄️',
-  'Healing potion':'❤️','Grow potion':'⬆️','Shrink potion':'⬇️','Float potion':'☁️','Bouncy potion':'🟡','Rainbow potion':'🌈',Seed:'🌱',Plant:'🌿',Vine:'🍃',Ant:'🐜',Fish:'🐟',Bird:'🐦',Virus:'🦠',
+  'Healing potion':'❤️','Grow potion':'⬆️','Shrink potion':'⬇️','Float potion':'☁️','Bouncy potion':'🟡','Rainbow potion':'🌈','Water blaster':'💦','Foam blaster':'🎯','Bubble blaster':'🫧','Flame blaster':'🔥','Laser blaster':'✨','Pellet blaster':'🔫',Seed:'🌱',Plant:'🌿',Vine:'🍃',Ant:'🐜',Fish:'🐟',Bird:'🐦',Virus:'🦠',
   Torch:'🕯️',Cloner:'🧬','Black hole':'🕳️',Cannon:'🔫',Laser:'🔴',Eraser:'🧽',Wind:'💨',Heat:'🔥',Cool:'❄️',Grab:'✋',Rope:'🪢',Spring:'🌀',Pin:'📌'};
 const FACTS={
   Sand:'Sand is tiny bits of rock, worn down by water and wind over thousands of years.',
@@ -1869,7 +1958,13 @@ const FACTS={
   'Shrink potion':'Tardigrades are tiny animals smaller than a grain of salt, and they can survive almost anywhere.',
   'Float potion':'Things float when they are lighter than what is around them. Hot air balloons rise because hot air is lighter than cold air.',
   'Bouncy potion':'Rubber bounces because its long, stretchy molecules spring back after being squashed.',
-  'Rainbow potion':'Sunlight is made of all colours mixed together. Raindrops split it apart into a rainbow.'};
+  'Rainbow potion':'Sunlight is made of all colours mixed together. Raindrops split it apart into a rainbow.',
+  'Water blaster':'Squeezing water through a small hole makes it shoot out fast. Firefighters use the same idea with their hoses.',
+  'Foam blaster':'Foam is full of tiny air bubbles, which makes it light and soft.',
+  'Bubble blaster':'A bubble is a thin skin of soapy water wrapped around air. It pops when the skin gets too thin.',
+  'Flame blaster':'Fire needs fuel and oxygen. Firefighters use special foam to cover fires and keep the oxygen away.',
+  'Laser blaster':'Lasers are used to cut metal in factories and even in some eye operations.',
+  'Pellet blaster':'Every push has an equal push back. That kick is called recoil.'};
 Object.assign(TIPS,{
   Coconut:'A cheerful coconut buddy. Grab and throw them, or tie on a balloon!',Mango:'A sunny mango buddy. Big bumps make them dizzy, then they get back up.',
   Watermelon:'A juicy watermelon-slice buddy. Wash off soot by dipping them in water.',Papaya:'A tall papaya buddy. Floats in water and stands back up.',
@@ -1885,7 +1980,11 @@ Object.assign(TIPS,{
   'Healing potion':'Tap a hurt buddy or animal to heal every bandage, clean off soot and stop the dizzies. Tap empty space to throw a bottle.',
   'Grow potion':'Tap anyone or anything to make it giant for a while.','Shrink potion':'Tap to make a buddy, animal or object tiny for a while.',
   'Float potion':'Tap to make something float up into the sky for a while.','Bouncy potion':'Tap to make something super bouncy. Bouncy buddies never get hurt from falls.',
-  'Rainbow potion':'Tap a buddy or animal to make them glow in rainbow colours.'});
+  'Rainbow potion':'Tap a buddy or animal to make them glow in rainbow colours.',
+  'Water blaster':'Squirts water. Puts out fires and washes soot off buddies.','Foam blaster':'Fires soft foam darts that bonk buddies without hurting them.',
+  'Bubble blaster':'Blows bubbles that can lift buddies off the ground for a moment.','Flame blaster':'Sprays fire. Lights wood, fuses and C-4.',
+  'Laser blaster':'Shoots a beam that burns, melts ice and cuts rock.','Pellet blaster':'Fires pellets that knock things over, break blocks and can bruise a limb.'});
+for(const n of ['Water blaster','Foam blaster','Bubble blaster','Flame blaster','Laser blaster','Pellet blaster'])TIPS[n]+=' Drop it next to a buddy to hand it over, or pick it up with Grab to aim. Tap it with Grab to switch it on.';
 const CATS=[{id:'Boom',e:'💥',c:'#FF856F'},{id:'Powders',e:'🌫️',c:'#FFD66B'},{id:'Liquids',e:'💧',c:'#62B5F5'},{id:'Solids',e:'🧱',c:'#A995F5'},
   {id:'Gases',e:'☁️',c:'#42D6C5'},{id:'Life',e:'🐛',c:'#75DDA8'},{id:'Machines',e:'⚙️',c:'#93AEDD'},{id:'Buddies',e:'🥭',c:'#FFB3C7'},{id:'Objects',e:'🎈',c:'#C6E66B'},{id:'Tools',e:'🛠️',c:'#FFB27A'}];
 const TOOLS=[{id:ERASE,name:'Eraser',rgb:[255,214,107]},{id:WIND,name:'Wind',rgb:[170,222,250]},{id:HEAT,name:'Heat',rgb:[255,133,111]},{id:COOL,name:'Cool',rgb:[150,212,255]}];
